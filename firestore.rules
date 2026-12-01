@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidSavingsGoal(goal) {
+      return goal is map &&
+        goal.keys().hasAll(['name', 'target', 'current', 'history']) &&
+        goal.keys().hasOnly(['name', 'target', 'current', 'history']) &&
+        goal.name is string && goal.name.size() <= 80 &&
+        goal.target is number && goal.target > 0 && goal.target <= 1000000000 &&
+        goal.current is number && goal.current >= 0 && goal.current <= 1000000000 &&
+        goal.history is list && goal.history.size() <= 200 &&
+        (goal.history.size() == 0 || goal.history[0] is map);
+    }
+
+    function isValidProfile(profile) {
+      return profile is map &&
+        profile.keys().hasAll([
+          'nickname',
+          'tagline',
+          'bio',
+          'avatarMode',
+          'pixelAvatarId',
+          'customEmoji',
+          'accentColor'
+        ]) &&
+        profile.keys().hasOnly([
+          'nickname',
+          'tagline',
+          'bio',
+          'avatarMode',
+          'pixelAvatarId',
+          'customEmoji',
+          'customImage',
+          'accentColor',
+          'selectedTitleId'
+        ]) &&
+        profile.nickname is string && profile.nickname.size() <= 40 &&
+        profile.tagline is string && profile.tagline.size() <= 40 &&
+        profile.bio is string && profile.bio.size() <= 100 &&
+        profile.avatarMode is string && profile.avatarMode.size() <= 16 &&
+        profile.pixelAvatarId is string && profile.pixelAvatarId.size() <= 32 &&
+        profile.customEmoji is string && profile.customEmoji.size() <= 16 &&
+        (!('customImage' in profile) || (
+          profile.customImage is string &&
+          profile.customImage.size() <= 40000 &&
+          (profile.customImage == '' || profile.customImage.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+        )) &&
+        profile.accentColor is string && profile.accentColor.size() <= 16 &&
+        (!('selectedTitleId' in profile) || (profile.selectedTitleId is string && profile.selectedTitleId.size() <= 40));
+    }
+
+    function isValidStats(stats) {
+      return stats is map &&
+        stats.keys().hasOnly(['seedsPlanted', 'flowersBloomed', 'plantsWatered', 'tasksCompleted', 'flowerCounts']) &&
+        (!('seedsPlanted' in stats) || (stats.seedsPlanted is number && stats.seedsPlanted >= 0 && stats.seedsPlanted <= 1000000)) &&
+        (!('flowersBloomed' in stats) || (stats.flowersBloomed is number && stats.flowersBloomed >= 0 && stats.flowersBloomed <= 1000000)) &&
+        (!('plantsWatered' in stats) || (stats.plantsWatered is number && stats.plantsWatered >= 0 && stats.plantsWatered <= 1000000)) &&
+        (!('tasksCompleted' in stats) || (stats.tasksCompleted is number && stats.tasksCompleted >= 0 && stats.tasksCompleted <= 1000000)) &&
+        (!('flowerCounts' in stats) || (stats.flowerCounts is map && stats.flowerCounts.size() <= 30));
+    }
+
+    function isValidWeather(weather) {
+      return weather is map &&
+        weather.keys().hasOnly(['condition', 'tempC', 'unit', 'location', 'lastUpdated']) &&
+        (!('condition' in weather) || (weather.condition is string && weather.condition.size() <= 32)) &&
+        (!('tempC' in weather) || weather.tempC == null || weather.tempC is number) &&
+        (!('unit' in weather) || (weather.unit is string && weather.unit.size() <= 4)) &&
+        (!('location' in weather) || (weather.location is string && weather.location.size() <= 120)) &&
+        (!('lastUpdated' in weather) || (weather.lastUpdated is number && weather.lastUpdated >= 0));
+    }
+
+    function isValidStateData(state) {
+      return state is map &&
+        state.keys().hasAll([
+          'seeds',
+          'tasks',
+          'gardenPots',
+          'habits',
+          'journalEntries',
+          'reminders',
+          'expenses',
+          'savingsGoal'
+        ]) &&
+        state.keys().hasOnly([
+          'seeds',
+          'pageTheme',
+          'selectedFlowerId',
+          'selectedPotColor',
+          'selectedTaskColor',
+          'selectedHabitColor',
+          'selectedJournalColor',
+          'selectedReminderColor',
+          'calendarColor',
+          'weather',
+          'taskFilter',
+          'lastHabitDate',
+          'tasks',
+          'gardenPots',
+          'collectionBook',
+          'habits',
+          'journalEntries',
+          'reminders',
+          'expenseCurrency',
+          'monthlyBudget',
+          'monthlyBudgets',
+          'monthlyExtras',
+          'selectedExpenseColor',
+          'expenseFilter',
+          'expenseCategoryFilter',
+          'expenses',
+          'savingsGoal',
+          'profile',
+          'stats'
+        ]) &&
+        state.seeds is number && state.seeds >= 0 && state.seeds <= 1000000 &&
+        (!('pageTheme' in state) || (state.pageTheme is string && state.pageTheme.size() <= 32)) &&
+        (!('selectedFlowerId' in state) || (state.selectedFlowerId is string && state.selectedFlowerId.size() <= 32)) &&
+        (!('selectedPotColor' in state) || (state.selectedPotColor is string && state.selectedPotColor.size() <= 24)) &&
+        (!('selectedTaskColor' in state) || (state.selectedTaskColor is string && state.selectedTaskColor.size() <= 16)) &&
+        (!('selectedHabitColor' in state) || (state.selectedHabitColor is string && state.selectedHabitColor.size() <= 16)) &&
+        (!('selectedJournalColor' in state) || (state.selectedJournalColor is string && state.selectedJournalColor.size() <= 16)) &&
+        (!('selectedReminderColor' in state) || (state.selectedReminderColor is string && state.selectedReminderColor.size() <= 16)) &&
+        (!('calendarColor' in state) || (state.calendarColor is string && state.calendarColor.size() <= 16)) &&
+        (!('weather' in state) || isValidWeather(state.weather)) &&
+        (!('taskFilter' in state) || (state.taskFilter is string && state.taskFilter.size() <= 16)) &&
+        (!('lastHabitDate' in state) || (state.lastHabitDate is string && state.lastHabitDate.size() <= 16)) &&
+        (!('expenseCurrency' in state) || (state.expenseCurrency is string && state.expenseCurrency.size() <= 16)) &&
+        (!('monthlyBudget' in state) || (state.monthlyBudget is number && state.monthlyBudget >= 0 && state.monthlyBudget <= 1000000000)) &&
+        (!('monthlyBudgets' in state) || (state.monthlyBudgets is map && state.monthlyBudgets.size() <= 60)) &&
+        (!('monthlyExtras' in state) || (state.monthlyExtras is map && state.monthlyExtras.size() <= 60)) &&
+        (!('selectedExpenseColor' in state) || (state.selectedExpenseColor is string && state.selectedExpenseColor.size() <= 16)) &&
+        (!('expenseFilter' in state) || (state.expenseFilter is string && state.expenseFilter.size() <= 16)) &&
+        (!('expenseCategoryFilter' in state) || (state.expenseCategoryFilter is string && state.expenseCategoryFilter.size() <= 32)) &&
+        (!('profile' in state) || isValidProfile(state.profile)) &&
+        (!('stats' in state) || isValidStats(state.stats)) &&
+        state.tasks is list && state.tasks.size() <= 300 && (state.tasks.size() == 0 || state.tasks[0] is map) &&
+        state.gardenPots is list && state.gardenPots.size() <= 60 && (state.gardenPots.size() == 0 || state.gardenPots[0] is map) &&
+        (!('collectionBook' in state) || (state.collectionBook is list && state.collectionBook.size() <= 300 && (state.collectionBook.size() == 0 || state.collectionBook[0] is map))) &&
+        state.habits is list && state.habits.size() <= 100 && (state.habits.size() == 0 || state.habits[0] is map) &&
+        state.journalEntries is list && state.journalEntries.size() <= 300 && (state.journalEntries.size() == 0 || state.journalEntries[0] is map) &&
+        state.reminders is list && state.reminders.size() <= 300 && (state.reminders.size() == 0 || state.reminders[0] is map) &&
+        state.expenses is list && state.expenses.size() <= 500 && (state.expenses.size() == 0 || state.expenses[0] is map) &&
+        isValidSavingsGoal(state.savingsGoal);
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'stateData', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'stateData', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == request.auth.uid && data.uid == userId &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.photoURL is string && data.photoURL.size() <= 500 &&
+        isValidStateData(data.stateData) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        request.auth.uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        isOwner(userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['stateData', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'stateData', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+  }
+}

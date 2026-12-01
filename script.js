@@ -13,8 +13,27 @@
   const STORAGE_KEY = "sunseedData_v1";
   const LEGACY_STORAGE_KEY = "bloomAndBeyondData_v1";
   const TASK_REWARD_SEEDS = 5;
+  const SAVINGS_SEED_STEP = 10;
+  const JOURNAL_REWARD_SEEDS = 5;
   const WATER_COST_SEEDS = 2;
   const TOTAL_POTS = 9;
+
+  function makeUniqueId(prefix) {
+    return prefix + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+  }
+
+  const PROFILE_PIXEL_AVATARS = [
+    { id: "sunflower", label: "Sunflower" },
+    { id: "daisy", label: "Daisy" },
+    { id: "tulip", label: "Tulip" },
+    { id: "sakura", label: "Sakura" },
+    { id: "cat", label: "Kitty" },
+    { id: "bunny", label: "Bunny" },
+    { id: "bear", label: "Teddy" },
+    { id: "panda", label: "Panda" },
+    { id: "polar-bear", label: "Polar Bear" },
+    { id: "star", label: "Star" }
+  ];
 
   const FLOWER_CATALOG = [
     { id: "daisy", name: "Cream Daisy", cost: 5, petalColor: "#fff8d6", centerColor: "#f2b84b" },
@@ -24,6 +43,14 @@
     { id: "sunflower", name: "Sunflower", cost: 9, petalColor: "#f7cd54", centerColor: "#7d5138" },
     { id: "lily", name: "Pastel Lilies", cost: 7, petalColor: "#fce3ee", shadeColor: "#e88fb3" },
     { id: "sakura", name: "Cherry Blossom", cost: 10, petalColor: "#f7b5cf", centerColor: "#e6739f" }
+  ];
+
+  const POT_SHOP_CATALOG = [
+    { id: "classic", name: "Classic Pot", cost: 10 },
+    { id: "striped", name: "Striped Pot", cost: 12 },
+    { id: "heart", name: "Heart Pot", cost: 14 },
+    { id: "starry", name: "Starry Pot", cost: 16 },
+    { id: "smile", name: "Happy Pot", cost: 18 }
   ];
 
   const PASTEL_COLORS = [
@@ -41,14 +68,17 @@
     { id: "sage", label: "Sage", main: "#9fc49a", light: "#bad9b6", dark: "#81a87c" },
     { id: "lavender", label: "Lavender", main: "#bfb0e3", light: "#d5cbf0", dark: "#9f8ec9" },
     { id: "cream", label: "Cream", main: "#e8dec8", light: "#f5eedc", dark: "#cfc1a7" },
+    { id: "butter", label: "Butter", main: "#f2d679", light: "#fae8a5", dark: "#d4b556" },
     { id: "sky", label: "Sky", main: "#a4cbe6", light: "#c2dff2", dark: "#84afc9" }
   ];
 
   const PAGE_THEMES = [
-    { id: "cream", label: "Warm Cream", hex: "#fdf8ee" },
-    { id: "pink", label: "Blossom Pink", hex: "#fceaf2" },
-    { id: "sage", label: "Sage Meadow", hex: "#eaf4e7" },
-    { id: "lavender", label: "Soft Lavender", hex: "#f1ecfb" }
+    { id: "cream", label: "Warm Cream", hex: "#f5e6cc" },
+    { id: "pink", label: "Blossom Pink", hex: "#f7cbe0" },
+    { id: "sage", label: "Sage Meadow", hex: "#c7e0c2" },
+    { id: "lavender", label: "Soft Lavender", hex: "#dcd0f5" },
+    { id: "butter", label: "Sunny Butter", hex: "#f9e7a7" },
+    { id: "sky", label: "Sky Breeze", hex: "#c8e4f7" }
   ];
 
   const WEATHER_CONDITION_LABELS = {
@@ -59,6 +89,39 @@
     breezy: "Breezy",
     snowy: "Snowy"
   };
+
+  const EXPENSE_CATEGORIES = [
+    { id: "Food & Coffee", emoji: "☕" },
+    { id: "Groceries", emoji: "🛒" },
+    { id: "Transport", emoji: "🚌" },
+    { id: "Bills & Utilities", emoji: "💡" },
+    { id: "Shopping", emoji: "🛍️" },
+    { id: "Health", emoji: "💊" },
+    { id: "Fun", emoji: "🎟️" },
+    { id: "Other", emoji: "📦" }
+  ];
+
+  const ACHIEVEMENT_CATALOG = [
+    { id: "first-sprout", emoji: "🌱", title: "First Sprout", desc: "Plant 1 seed", metric: "seedsPlanted", target: 1 },
+    { id: "seed-planter", emoji: "🌿", title: "Seed Planter", desc: "Plant 5 seeds", metric: "seedsPlanted", target: 5 },
+    { id: "meadow-sower", emoji: "🪴", title: "Meadow Sower", desc: "Plant 15 seeds", metric: "seedsPlanted", target: 15 },
+    { id: "petal-keeper", emoji: "💐", title: "Petal Keeper", desc: "Bloom 1 flower", metric: "flowersBloomed", target: 1 },
+    { id: "bouquet-maker", emoji: "🌺", title: "Bouquet Maker", desc: "Bloom 5 flowers", metric: "flowersBloomed", target: 5 },
+    { id: "garden-curator", emoji: "📖", title: "Garden Curator", desc: "Collect 4 species in Book", metric: "uniqueSpecies", target: 4 },
+    { id: "daisy-darling", emoji: "🌼", title: "Daisy Darling", desc: "Bloom 2 Cream Daisies", metric: "flower:daisy", target: 2 },
+    { id: "tulip-tamer", emoji: "🌷", title: "Tulip Tamer", desc: "Bloom 2 Pink Tulips", metric: "flower:tulip", target: 2 },
+    { id: "lavender-dreamer", emoji: "🪻", title: "Lavender Dreamer", desc: "Bloom 2 Lavender Sprigs", metric: "flower:lavender", target: 2 },
+    { id: "fern-keeper", emoji: "🍃", title: "Fern Keeper", desc: "Bloom 2 Sage Ferns", metric: "flower:fern", target: 2 },
+    { id: "sun-chaser", emoji: "🌻", title: "Sun Chaser", desc: "Bloom 2 Sunflowers", metric: "flower:sunflower", target: 2 },
+    { id: "lily-whisperer", emoji: "🪷", title: "Lily Whisperer", desc: "Bloom 2 Pastel Lilies", metric: "flower:lily", target: 2 },
+    { id: "sakura-spirit", emoji: "🌸", title: "Sakura Spirit", desc: "Bloom 2 Cherry Blossoms", metric: "flower:sakura", target: 2 },
+    { id: "goal-getter", emoji: "✅", title: "Goal Getter", desc: "Complete 3 tasks", metric: "tasksCompleted", target: 3 },
+    { id: "planner-pro", emoji: "📝", title: "Planner Pro", desc: "Complete 10 tasks", metric: "tasksCompleted", target: 10 },
+    { id: "sunseed-legend", emoji: "⭐", title: "Sunseed Legend", desc: "Complete 25 tasks", metric: "tasksCompleted", target: 25 },
+    { id: "habit-builder", emoji: "💧", title: "Habit Builder", desc: "Log 5 habit check-ins", metric: "habitCheckins", target: 5 },
+    { id: "memory-keeper", emoji: "📓", title: "Memory Keeper", desc: "Write 3 journal entries", metric: "journalEntries", target: 3 },
+    { id: "golden-saver", emoji: "🪙", title: "Golden Jar Saver", desc: "Save 200 in Savings Goal", metric: "savingsCurrent", target: 200 }
+  ];
 
   // --------------------------------------------------------------------------
   // 2. Date Helpers & Initial Sample Data
@@ -71,7 +134,45 @@
     return `${year}-${month}-${day}`;
   }
 
+  function getOffsetDateString(daysOffset) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysOffset);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  function asStr(val, fallback) {
+    return typeof val === "string" ? val : (fallback !== undefined ? fallback : "");
+  }
+
+  function sanitizeIsoDate(val, fallback) {
+    const fb = typeof fallback === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(fallback)
+      ? fallback
+      : getTodayString();
+    if (typeof val !== "string") return fb;
+    const trimmed = val.trim();
+    if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(trimmed)) return fb;
+    const parts = trimmed.split("-");
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return fb;
+    return trimmed;
+  }
+
+  function compareStringsDesc(a, b) {
+    const strA = asStr(a, "");
+    const strB = asStr(b, "");
+    return strB.localeCompare(strA);
+  }
+
   function formatDisplayDate(dateObj) {
+    if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) {
+      return "";
+    }
     return dateObj.toLocaleDateString("en-US", {
       weekday: "long",
       month: "long",
@@ -81,24 +182,58 @@
   }
 
   function formatShortDate(isoDate) {
-    if (!isoDate) return "No due date";
-    const parts = isoDate.split("-");
+    if (typeof isoDate !== "string" || !isoDate.trim()) return "No due date";
+    const parts = isoDate.trim().split("-");
     if (parts.length !== 3) return isoDate;
-    const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return isoDate;
+    const date = new Date(y, m - 1, d);
+    if (Number.isNaN(date.getTime())) return isoDate;
     return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function formatExpenseDayHeading(isoDate) {
+    if (typeof isoDate !== "string" || !isoDate.trim()) return "Undated";
+    const today = getTodayString();
+    const yesterday = getOffsetDateString(-1);
+    const parts = isoDate.trim().split("-");
+    if (parts.length !== 3) return isoDate;
+    const y = Number(parts[0]);
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return isoDate;
+    const date = new Date(y, m - 1, d);
+    if (Number.isNaN(date.getTime())) return isoDate;
+    const formatted = date.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric"
+    });
+    if (isoDate === today) {
+      return "Today · " + date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+    if (isoDate === yesterday) {
+      return "Yesterday · " + date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+    return formatted;
   }
 
   function createDefaultState() {
     const today = getTodayString();
+    const yesterday = getOffsetDateString(-1);
     return {
       seeds: 10,
-      pageTheme: "cream",
+      pageTheme: "pink",
       selectedFlowerId: "daisy",
-      selectedTaskColor: "pink",
-      selectedHabitColor: "lavender",
-      selectedJournalColor: "butter",
-      selectedReminderColor: "pink",
-      calendarColor: "cream",
+      selectedPotColor: "terracotta",
+      selectedTaskColor: "theme",
+      selectedHabitColor: "theme",
+      selectedJournalColor: "theme",
+      selectedReminderColor: "theme",
+      calendarColor: "theme",
       weather: {
         condition: "sunny",
         tempC: null,
@@ -114,7 +249,7 @@
           title: "Review lecture slides for Web Tech",
           category: "Study",
           dueDate: today,
-          color: "lavender",
+          color: "theme",
           customEmoji: "",
           completed: true,
           rewarded: true
@@ -124,7 +259,7 @@
           title: "Complete HTML & CSS assignment draft",
           category: "Study",
           dueDate: today,
-          color: "pink",
+          color: "theme",
           customEmoji: "",
           completed: false,
           rewarded: false
@@ -134,28 +269,29 @@
           title: "Tidy up study desk and water desk plant",
           category: "Chores",
           dueDate: today,
-          color: "sage",
+          color: "theme",
           customEmoji: "",
           completed: false,
           rewarded: false
         }
       ],
       gardenPots: [
-        { potIndex: 0, flowerId: "tulip", stage: 2, potColor: "terracotta" },
-        { potIndex: 1, flowerId: null, stage: 0, potColor: "pink" },
-        { potIndex: 2, flowerId: null, stage: 0, potColor: "sage" },
-        { potIndex: 3, flowerId: null, stage: 0, potColor: "lavender" },
-        { potIndex: 4, flowerId: null, stage: 0, potColor: "cream" },
-        { potIndex: 5, flowerId: null, stage: 0, potColor: "sky" },
-        { potIndex: 6, flowerId: null, stage: 0, potColor: "pink" },
-        { potIndex: 7, flowerId: null, stage: 0, potColor: "sage" },
-        { potIndex: 8, flowerId: null, stage: 0, potColor: "lavender" }
+        { potIndex: 0, flowerId: "tulip", stage: 2, potColor: "terracotta", potStyle: "classic" },
+        { potIndex: 1, flowerId: null, stage: 0, potColor: "pink", potStyle: "classic" },
+        { potIndex: 2, flowerId: null, stage: 0, potColor: "sage", potStyle: "classic" },
+        { potIndex: 3, flowerId: null, stage: 0, potColor: "lavender", potStyle: "classic" },
+        { potIndex: 4, flowerId: null, stage: 0, potColor: "cream", potStyle: "classic" },
+        { potIndex: 5, flowerId: null, stage: 0, potColor: "sky", potStyle: "classic" },
+        { potIndex: 6, flowerId: null, stage: 0, potColor: "pink", potStyle: "classic" },
+        { potIndex: 7, flowerId: null, stage: 0, potColor: "sage", potStyle: "classic" },
+        { potIndex: 8, flowerId: null, stage: 0, potColor: "lavender", potStyle: "classic" }
       ],
+      collectionBook: [],
       habits: [
-        { id: "habit-study", name: "Studying", icon: "study", customEmoji: "", color: "lavender", doneToday: false, totalDays: 2 },
-        { id: "habit-water", name: "Drinking Water", icon: "water", customEmoji: "", color: "sky", doneToday: true, totalDays: 4 },
-        { id: "habit-read", name: "Reading", icon: "read", customEmoji: "", color: "pink", doneToday: false, totalDays: 1 },
-        { id: "habit-exercise", name: "Exercising", icon: "exercise", customEmoji: "", color: "sage", doneToday: false, totalDays: 2 }
+        { id: "habit-study", name: "Studying", icon: "study", customEmoji: "", color: "theme", doneToday: false, totalDays: 2 },
+        { id: "habit-water", name: "Drinking Water", icon: "water", customEmoji: "", color: "theme", doneToday: true, totalDays: 4 },
+        { id: "habit-read", name: "Reading", icon: "read", customEmoji: "", color: "theme", doneToday: false, totalDays: 1 },
+        { id: "habit-exercise", name: "Exercising", icon: "exercise", customEmoji: "", color: "theme", doneToday: false, totalDays: 2 }
       ],
       journalEntries: [
         {
@@ -163,7 +299,7 @@
           title: "Fresh start in Sunseed",
           date: today,
           mood: "☀️ Sunny",
-          color: "butter",
+          color: "theme",
           body: "Planted a pink tulip sprout in my garden and organized today's study tasks. Taking things one step at a time!"
         }
       ],
@@ -174,22 +310,96 @@
           date: today,
           category: "Deadline",
           emoji: "📌",
-          color: "pink",
+          color: "theme",
           isSpecial: false
         }
-      ]
+      ],
+      expenseCurrency: "$",
+      monthlyBudget: 500,
+      monthlyBudgets: {},
+      monthlyExtras: {},
+      selectedExpenseColor: "butter",
+      expenseFilter: "all",
+      expenseCategoryFilter: "all",
+      expenses: [
+        {
+          id: "exp-1",
+          title: "Iced matcha latte",
+          amount: 4.75,
+          category: "Food & Coffee",
+          date: today,
+          color: "butter"
+        },
+        {
+          id: "exp-2",
+          title: "Fresh fruit & groceries",
+          amount: 24.5,
+          category: "Groceries",
+          date: today,
+          color: "sage"
+        },
+        {
+          id: "exp-3",
+          title: "Bus pass top-up",
+          amount: 12.0,
+          category: "Transport",
+          date: yesterday,
+          color: "sky"
+        }
+      ],
+      savingsGoal: {
+        name: "Emergency Fund",
+        target: 500,
+        current: 120,
+        history: [
+          {
+            id: "sav-1",
+            amount: 120,
+            note: "Starting savings",
+            date: today
+          }
+        ]
+      },
+      profile: {
+        nickname: "",
+        tagline: "",
+        bio: "",
+        avatarMode: "google",
+        pixelAvatarId: "sunflower",
+        customEmoji: "🌻",
+        customImage: "",
+        accentColor: "pink",
+        selectedTitleId: ""
+      },
+      stats: {
+        seedsPlanted: 1,
+        flowersBloomed: 0,
+        plantsWatered: 1,
+        tasksCompleted: 1,
+        flowerCounts: {}
+      }
     };
   }
 
   // --------------------------------------------------------------------------
-  // 3. LocalStorage State Management
+  // 3. LocalStorage & Cloud State Management
   // --------------------------------------------------------------------------
   let appState = loadState();
+  let currentAuthUser = null;
+  let hasHydratedFromCloud = false;
   let activeSection = "home";
   let editingTaskId = null;
   let editingHabitId = null;
   let editingJournalId = null;
   let editingReminderId = null;
+  let editingExpenseId = null;
+  let editingSavingsGoal = false;
+  let activeShopTab = "seeds";
+  let pendingBookPotIndex = null;
+  let editingBookEntryId = null;
+  let draftProfile = null;
+  let selectedBudgetMonth = getTodayString().slice(0, 7);
+  let collapsedExpenseDays = {};
   let weatherLoading = false;
   let reminderViewMode = "selected";
   let selectedCalendarDate = getTodayString();
@@ -198,101 +408,407 @@
   let toastTimer = null;
   let resetConfirmArmed = false;
   let resetConfirmTimer = null;
+  let knownUnlockedTitles = {};
+  let hasInitializedAchievementCache = false;
+  let pendingUnlockSelectionId = null;
+  let pendingTaskColor = "theme";
+  let pendingHabitColor = "theme";
+  let pendingJournalColor = "theme";
+  let pendingReminderColor = "theme";
+
+  function normalizeState(parsed) {
+    const fallback = createDefaultState();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return fallback;
+
+    const today = getTodayString();
+    const isPlainObj = function (v) {
+      return Boolean(v && typeof v === "object" && !Array.isArray(v));
+    };
+
+    const tasks = Array.isArray(parsed.tasks)
+      ? parsed.tasks
+          .filter(isPlainObj)
+          .slice(0, 300)
+          .map(function (t, idx) {
+            return {
+              id: typeof t.id === "string" && t.id ? t.id.slice(0, 64) : "task-" + idx,
+              title: typeof t.title === "string" && t.title.trim() ? t.title.trim().slice(0, 120) : "Untitled Task",
+              category: typeof t.category === "string" && t.category ? t.category.slice(0, 32) : "Personal",
+              dueDate: sanitizeIsoDate(t.dueDate, today),
+              color: typeof t.color === "string" && t.color ? t.color.slice(0, 16) : "theme",
+              customEmoji: typeof t.customEmoji === "string" ? t.customEmoji.slice(0, 16) : "",
+              completed: Boolean(t.completed),
+              rewarded: Boolean(t.rewarded)
+            };
+          })
+      : fallback.tasks;
+
+    let gardenPots = fallback.gardenPots;
+    if (Array.isArray(parsed.gardenPots) && parsed.gardenPots.length > 0) {
+      const validPots = parsed.gardenPots.filter(isPlainObj).slice(0, 60);
+      if (validPots.length > 0) {
+        gardenPots = validPots.map(function (savedPot, index) {
+          const defaultPot = fallback.gardenPots[index] || {
+            potIndex: index,
+            flowerId: null,
+            stage: 0,
+            potColor: "terracotta",
+            potStyle: "classic"
+          };
+          const rawFlowerId =
+            typeof savedPot.flowerId === "string" && savedPot.flowerId
+              ? savedPot.flowerId.slice(0, 32)
+              : null;
+          const rawStage = Number(savedPot.stage);
+          const safeStage = rawFlowerId
+            ? Number.isFinite(rawStage)
+              ? Math.min(3, Math.max(1, Math.round(rawStage)))
+              : 1
+            : 0;
+          return {
+            potIndex: index,
+            flowerId: rawFlowerId,
+            stage: safeStage,
+            potColor:
+              typeof savedPot.potColor === "string" && savedPot.potColor
+                ? savedPot.potColor.slice(0, 24)
+                : defaultPot.potColor || "terracotta",
+            potStyle:
+              typeof savedPot.potStyle === "string" && savedPot.potStyle
+                ? savedPot.potStyle.slice(0, 24)
+                : "classic",
+            savedToBook: Boolean(savedPot.savedToBook)
+          };
+        });
+      }
+    }
+
+    const collectionBook = Array.isArray(parsed.collectionBook)
+      ? parsed.collectionBook
+          .filter(isPlainObj)
+          .slice(0, 300)
+          .map(function (entry, idx) {
+            const flowerMeta =
+              FLOWER_CATALOG.find(function (f) {
+                return f.id === entry.flowerId;
+              }) || FLOWER_CATALOG[0];
+            return {
+              id: typeof entry.id === "string" && entry.id ? entry.id.slice(0, 64) : "flower-" + idx,
+              flowerId: flowerMeta.id,
+              speciesName:
+                typeof entry.speciesName === "string" && entry.speciesName
+                  ? entry.speciesName.slice(0, 40)
+                  : flowerMeta.name,
+              name:
+                typeof entry.name === "string" && entry.name.trim()
+                  ? entry.name.trim().slice(0, 40)
+                  : flowerMeta.name,
+              note: typeof entry.note === "string" ? entry.note.slice(0, 80) : "",
+              potColor: typeof entry.potColor === "string" && entry.potColor ? entry.potColor.slice(0, 24) : "terracotta",
+              potStyle: typeof entry.potStyle === "string" && entry.potStyle ? entry.potStyle.slice(0, 24) : "classic",
+              collectedAt: sanitizeIsoDate(entry.collectedAt, today)
+            };
+          })
+      : [];
+
+    let habits = Array.isArray(parsed.habits)
+      ? parsed.habits
+          .filter(isPlainObj)
+          .slice(0, 100)
+          .map(function (h, idx) {
+            const rawTotal = Number(h.totalDays);
+            return {
+              id: typeof h.id === "string" && h.id ? h.id.slice(0, 64) : "habit-" + idx,
+              name: typeof h.name === "string" && h.name.trim() ? h.name.trim().slice(0, 80) : "Daily Habit",
+              icon: typeof h.icon === "string" && h.icon ? h.icon.slice(0, 24) : "star",
+              customEmoji: typeof h.customEmoji === "string" ? h.customEmoji.slice(0, 16) : "",
+              color: typeof h.color === "string" && h.color ? h.color.slice(0, 16) : "theme",
+              doneToday: Boolean(h.doneToday),
+              totalDays: Number.isFinite(rawTotal) && rawTotal >= 0 ? Math.min(100000, Math.round(rawTotal)) : 0
+            };
+          })
+      : fallback.habits;
+
+    const journalEntries = Array.isArray(parsed.journalEntries)
+      ? parsed.journalEntries
+          .filter(isPlainObj)
+          .slice(0, 300)
+          .map(function (entry, idx) {
+            return {
+              id: typeof entry.id === "string" && entry.id ? entry.id.slice(0, 64) : "journal-" + idx,
+              title: typeof entry.title === "string" ? entry.title.slice(0, 120) : "",
+              date: sanitizeIsoDate(entry.date, today),
+              mood: typeof entry.mood === "string" && entry.mood ? entry.mood.slice(0, 32) : "☀️ Sunny",
+              color: typeof entry.color === "string" && entry.color ? entry.color.slice(0, 16) : "theme",
+              body: typeof entry.body === "string" ? entry.body.slice(0, 2000) : ""
+            };
+          })
+      : fallback.journalEntries;
+
+    const reminders = Array.isArray(parsed.reminders)
+      ? parsed.reminders
+          .filter(isPlainObj)
+          .slice(0, 300)
+          .map(function (r, idx) {
+            return {
+              id: typeof r.id === "string" && r.id ? r.id.slice(0, 64) : "rem-" + idx,
+              title: typeof r.title === "string" && r.title.trim() ? r.title.trim().slice(0, 100) : "Reminder",
+              date: sanitizeIsoDate(r.date, today),
+              category: typeof r.category === "string" && r.category ? r.category.slice(0, 32) : "Reminder",
+              emoji: typeof r.emoji === "string" ? r.emoji.slice(0, 16) : "",
+              color: typeof r.color === "string" && r.color ? r.color.slice(0, 16) : "theme",
+              isSpecial: Boolean(r.isSpecial)
+            };
+          })
+      : fallback.reminders;
+
+    const savedWeather = isPlainObj(parsed.weather) ? parsed.weather : {};
+    const weather = {
+      condition:
+        typeof savedWeather.condition === "string" && savedWeather.condition
+          ? savedWeather.condition.slice(0, 32)
+          : "sunny",
+      tempC:
+        typeof savedWeather.tempC === "number" && Number.isFinite(savedWeather.tempC)
+          ? Math.round(savedWeather.tempC)
+          : null,
+      unit: savedWeather.unit === "F" ? "F" : "C",
+      location:
+        typeof savedWeather.location === "string" && savedWeather.location
+          ? savedWeather.location.slice(0, 120)
+          : "Detecting location...",
+      lastUpdated:
+        typeof savedWeather.lastUpdated === "number" &&
+        Number.isFinite(savedWeather.lastUpdated) &&
+        savedWeather.lastUpdated >= 0
+          ? savedWeather.lastUpdated
+          : 0
+    };
+
+    // Reset daily habit checkmarks automatically when a new day begins
+    let lastHabitDate = sanitizeIsoDate(parsed.lastHabitDate, today);
+    if (lastHabitDate !== today) {
+      habits = habits.map(function (habit) {
+        return Object.assign({}, habit, { doneToday: false });
+      });
+      lastHabitDate = today;
+    }
+
+    const expenses = Array.isArray(parsed.expenses)
+      ? parsed.expenses
+          .filter(isPlainObj)
+          .slice(0, 500)
+          .map(function (e, idx) {
+            const amt = Number(e.amount);
+            return {
+              id: typeof e.id === "string" && e.id ? e.id.slice(0, 64) : "exp-" + idx,
+              title: typeof e.title === "string" && e.title.trim() ? e.title.trim().slice(0, 120) : "Expense",
+              amount:
+                Number.isFinite(amt) && amt >= 0
+                  ? Math.min(1000000000, Math.round(amt * 100) / 100)
+                  : 0,
+              category: typeof e.category === "string" && e.category ? e.category.slice(0, 32) : "Other",
+              date: sanitizeIsoDate(e.date, today),
+              color: typeof e.color === "string" && e.color ? e.color.slice(0, 16) : "butter"
+            };
+          })
+      : fallback.expenses;
+
+    const savedGoal = isPlainObj(parsed.savingsGoal) ? parsed.savingsGoal : fallback.savingsGoal;
+    const rawGoalTarget = Number(savedGoal.target);
+    const rawGoalCurrent = Number(savedGoal.current);
+    const savingsGoal = {
+      name:
+        typeof savedGoal.name === "string" && savedGoal.name.trim()
+          ? savedGoal.name.trim().slice(0, 80)
+          : fallback.savingsGoal.name,
+      target:
+        Number.isFinite(rawGoalTarget) && rawGoalTarget > 0
+          ? Math.min(1000000000, rawGoalTarget)
+          : fallback.savingsGoal.target,
+      current:
+        Number.isFinite(rawGoalCurrent) && rawGoalCurrent >= 0
+          ? Math.min(1000000000, rawGoalCurrent)
+          : fallback.savingsGoal.current,
+      history: Array.isArray(savedGoal.history)
+        ? savedGoal.history
+            .filter(isPlainObj)
+            .slice(0, 200)
+            .map(function (entry, idx) {
+              const rawAmt = Number(entry.amount);
+              return {
+                id: typeof entry.id === "string" && entry.id ? entry.id.slice(0, 64) : "sav-" + idx,
+                amount: Number.isFinite(rawAmt)
+                  ? Math.max(-1000000000, Math.min(1000000000, Math.round(rawAmt * 100) / 100))
+                  : 0,
+                note: typeof entry.note === "string" ? entry.note.slice(0, 80) : "",
+                date: sanitizeIsoDate(entry.date, today)
+              };
+            })
+        : fallback.savingsGoal.history
+    };
+
+    const savedProfile = isPlainObj(parsed.profile) ? parsed.profile : {};
+    const validCustomImage =
+      typeof savedProfile.customImage === "string" &&
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(savedProfile.customImage) &&
+      savedProfile.customImage.length <= 40000
+        ? savedProfile.customImage
+        : "";
+    const profile = {
+      nickname:
+        typeof savedProfile.nickname === "string"
+          ? savedProfile.nickname.slice(0, 40)
+          : "",
+      tagline:
+        typeof savedProfile.tagline === "string"
+          ? savedProfile.tagline.slice(0, 40)
+          : "",
+      bio:
+        typeof savedProfile.bio === "string"
+          ? savedProfile.bio.slice(0, 100)
+          : "",
+      avatarMode:
+        typeof savedProfile.avatarMode === "string" &&
+        ["google", "pixel", "emoji", "upload"].indexOf(savedProfile.avatarMode) !== -1
+          ? savedProfile.avatarMode
+          : "google",
+      pixelAvatarId:
+        typeof savedProfile.pixelAvatarId === "string" && savedProfile.pixelAvatarId
+          ? savedProfile.pixelAvatarId.slice(0, 32)
+          : "sunflower",
+      customEmoji:
+        typeof savedProfile.customEmoji === "string" && savedProfile.customEmoji
+          ? savedProfile.customEmoji.slice(0, 16)
+          : "🌻",
+      customImage: validCustomImage,
+      accentColor:
+        typeof savedProfile.accentColor === "string" && savedProfile.accentColor
+          ? savedProfile.accentColor.slice(0, 16)
+          : "pink",
+      selectedTitleId:
+        typeof savedProfile.selectedTitleId === "string"
+          ? savedProfile.selectedTitleId.slice(0, 40)
+          : ""
+    };
+
+    const rawStats = isPlainObj(parsed.stats) ? parsed.stats : {};
+    const clampStatVal = function (v) {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? Math.min(1000000, Math.round(n)) : 0;
+    };
+    const safeFlowerCounts = {};
+    if (isPlainObj(rawStats.flowerCounts)) {
+      Object.keys(rawStats.flowerCounts)
+        .slice(0, 30)
+        .forEach(function (fId) {
+          if (/^[a-z0-9_-]{1,32}$/i.test(fId)) {
+            safeFlowerCounts[fId] = clampStatVal(rawStats.flowerCounts[fId]);
+          }
+        });
+    }
+    const stats = {
+      seedsPlanted: clampStatVal(rawStats.seedsPlanted),
+      flowersBloomed: clampStatVal(rawStats.flowersBloomed),
+      plantsWatered: clampStatVal(rawStats.plantsWatered),
+      tasksCompleted: clampStatVal(rawStats.tasksCompleted),
+      flowerCounts: safeFlowerCounts
+    };
+
+    const monthlyBudgets = {};
+    if (isPlainObj(parsed.monthlyBudgets)) {
+      Object.keys(parsed.monthlyBudgets).slice(0, 60).forEach(function (monthKey) {
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
+          const val = Number(parsed.monthlyBudgets[monthKey]);
+          if (Number.isFinite(val) && val >= 0) {
+            monthlyBudgets[monthKey] = Math.min(val, 1000000000);
+          }
+        }
+      });
+    }
+
+    const monthlyExtras = {};
+    if (isPlainObj(parsed.monthlyExtras)) {
+      Object.keys(parsed.monthlyExtras).slice(0, 60).forEach(function (monthKey) {
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
+          const val = Number(parsed.monthlyExtras[monthKey]);
+          if (Number.isFinite(val) && val >= 0) {
+            monthlyExtras[monthKey] = Math.min(val, 1000000000);
+          }
+        }
+      });
+    }
+
+    const rawSeedsVal = Number(parsed.seeds);
+    const rawMonthlyBudgetVal = Number(parsed.monthlyBudget);
+    const safeStrChoice = function (v, len, fb) {
+      return typeof v === "string" && v ? v.slice(0, len) : fb;
+    };
+
+    return {
+      seeds:
+        Number.isFinite(rawSeedsVal) && rawSeedsVal >= 0
+          ? Math.min(1000000, Math.round(rawSeedsVal))
+          : fallback.seeds,
+      pageTheme: safeStrChoice(parsed.pageTheme, 32, fallback.pageTheme),
+      selectedFlowerId: safeStrChoice(parsed.selectedFlowerId, 32, "daisy"),
+      selectedPotColor: safeStrChoice(parsed.selectedPotColor, 24, "terracotta"),
+      selectedTaskColor: safeStrChoice(parsed.selectedTaskColor, 16, "theme"),
+      selectedHabitColor: safeStrChoice(parsed.selectedHabitColor, 16, "theme"),
+      selectedJournalColor: safeStrChoice(parsed.selectedJournalColor, 16, "theme"),
+      selectedReminderColor: safeStrChoice(parsed.selectedReminderColor, 16, "theme"),
+      calendarColor: safeStrChoice(parsed.calendarColor, 16, fallback.calendarColor),
+      weather: weather,
+      taskFilter:
+        parsed.taskFilter === "pending" || parsed.taskFilter === "completed"
+          ? parsed.taskFilter
+          : "all",
+      lastHabitDate: lastHabitDate,
+      tasks: tasks,
+      gardenPots: gardenPots,
+      collectionBook: collectionBook,
+      habits: habits,
+      journalEntries: journalEntries,
+      reminders: reminders,
+      expenseCurrency: safeStrChoice(parsed.expenseCurrency, 16, "$"),
+      monthlyBudget:
+        Number.isFinite(rawMonthlyBudgetVal) && rawMonthlyBudgetVal >= 0
+          ? Math.min(1000000000, rawMonthlyBudgetVal)
+          : fallback.monthlyBudget,
+      monthlyBudgets: monthlyBudgets,
+      monthlyExtras: monthlyExtras,
+      selectedExpenseColor: safeStrChoice(parsed.selectedExpenseColor, 16, "butter"),
+      expenseFilter:
+        parsed.expenseFilter === "today" || parsed.expenseFilter === "month"
+          ? parsed.expenseFilter
+          : "all",
+      expenseCategoryFilter: safeStrChoice(parsed.expenseCategoryFilter, 32, "all"),
+      expenses: expenses,
+      savingsGoal: savingsGoal,
+      profile: profile,
+      stats: stats
+    };
+  }
 
   function loadState() {
     const fallback = createDefaultState();
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
       if (!raw) return fallback;
-
-      const parsed = JSON.parse(raw);
-      const today = getTodayString();
-
-      const tasks = Array.isArray(parsed.tasks)
-        ? parsed.tasks.map(function (t) {
-            return Object.assign({ color: "cream", customEmoji: "" }, t);
-          })
-        : fallback.tasks;
-
-      let gardenPots = fallback.gardenPots;
-      if (Array.isArray(parsed.gardenPots) && parsed.gardenPots.length > 0) {
-        gardenPots = fallback.gardenPots.map(function (defaultPot, index) {
-          const savedPot = parsed.gardenPots[index];
-          return savedPot
-            ? Object.assign({ potColor: defaultPot.potColor }, savedPot, { potIndex: index })
-            : defaultPot;
-        });
-      }
-
-      let habits = Array.isArray(parsed.habits)
-        ? parsed.habits.map(function (h) {
-            return Object.assign({ color: "cream", icon: "star", customEmoji: "" }, h);
-          })
-        : fallback.habits;
-
-      const journalEntries = Array.isArray(parsed.journalEntries)
-        ? parsed.journalEntries.map(function (entry) {
-            return Object.assign({ title: "", mood: "☀️ Sunny", color: "cream" }, entry);
-          })
-        : fallback.journalEntries;
-
-      const reminders = Array.isArray(parsed.reminders)
-        ? parsed.reminders.map(function (r) {
-            return Object.assign(
-              { category: "Reminder", emoji: "📌", color: "pink", isSpecial: false },
-              r,
-              { isSpecial: Boolean(r.isSpecial) }
-            );
-          })
-        : fallback.reminders;
-
-      const savedWeather =
-        parsed.weather && typeof parsed.weather === "object" ? parsed.weather : {};
-      const weather = {
-        condition: savedWeather.condition || "sunny",
-        tempC: typeof savedWeather.tempC === "number" ? savedWeather.tempC : null,
-        unit: savedWeather.unit === "F" ? "F" : "C",
-        location: savedWeather.location || "Detecting location...",
-        lastUpdated: typeof savedWeather.lastUpdated === "number" ? savedWeather.lastUpdated : 0
-      };
-
-      // Reset daily habit checkmarks automatically when a new day begins
-      let lastHabitDate = parsed.lastHabitDate || today;
-      if (lastHabitDate !== today) {
-        habits = habits.map(function (habit) {
-          return Object.assign({}, habit, { doneToday: false });
-        });
-        lastHabitDate = today;
-      }
-
-      return {
-        seeds: typeof parsed.seeds === "number" && parsed.seeds >= 0 ? parsed.seeds : fallback.seeds,
-        pageTheme: parsed.pageTheme || "cream",
-        selectedFlowerId: parsed.selectedFlowerId || "daisy",
-        selectedTaskColor: parsed.selectedTaskColor || "pink",
-        selectedHabitColor: parsed.selectedHabitColor || "lavender",
-        selectedJournalColor: parsed.selectedJournalColor || "butter",
-        selectedReminderColor: parsed.selectedReminderColor || "pink",
-        calendarColor: parsed.calendarColor || "cream",
-        weather: weather,
-        taskFilter: parsed.taskFilter || "all",
-        lastHabitDate: lastHabitDate,
-        tasks: tasks,
-        gardenPots: gardenPots,
-        habits: habits,
-        journalEntries: journalEntries,
-        reminders: reminders
-      };
+      return normalizeState(JSON.parse(raw));
     } catch (error) {
       return fallback;
     }
   }
 
-  function saveState() {
+  function saveState(skipCloudSync) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
     } catch (error) {
       // Ignore storage quota errors in restricted browsing modes
+    }
+    if (!skipCloudSync && window.sunseedFirebase) {
+      window.sunseedFirebase.saveCloudState(appState);
     }
   }
 
@@ -346,20 +862,56 @@
     return makePixelSvg(rects, size);
   }
 
-  function getPotBasePixels(potColorId) {
+  function getBookIconSvg(size) {
+    const rects =
+      px(3, 2, 10, 12, "#8c5c40") +
+      px(3, 2, 2, 12, "#6b432c") +
+      px(5, 3, 7, 10, "#e6b87d") +
+      px(6, 4, 5, 3, "#fff6df") +
+      px(7, 5, 3, 1, "#c95b87") +
+      px(8, 8, 1, 3, "#4f8c5c") +
+      px(7, 8, 3, 1, "#f7cd54") +
+      px(4, 13, 9, 1, "#fff8e8");
+    return makePixelSvg(rects, size);
+  }
+
+  function getPotBasePixels(potColorId, potStyle) {
     const palette =
       POT_COLORS.find(function (c) {
         return c.id === potColorId;
       }) || POT_COLORS[0];
 
-    return (
+    let base =
       px(4, 11, 8, 1, palette.main) +
       px(3, 10, 10, 1, palette.light) +
       px(4, 10, 8, 1, "#6b4c3b") + // soil line
       px(5, 12, 6, 3, palette.main) +
       px(5, 12, 1, 3, palette.light) +
-      px(10, 12, 1, 3, palette.dark)
-    );
+      px(10, 12, 1, 3, palette.dark);
+
+    if (potStyle === "striped") {
+      base += px(5, 12, 6, 1, "#fff8ec") + px(5, 14, 6, 1, palette.dark);
+    } else if (potStyle === "heart") {
+      base +=
+        px(6, 12, 1, 1, "#e8769b") +
+        px(9, 12, 1, 1, "#e8769b") +
+        px(6, 13, 4, 1, "#e8769b") +
+        px(7, 14, 2, 1, "#e8769b");
+    } else if (potStyle === "starry") {
+      base +=
+        px(7, 11, 2, 1, "#fff3b8") +
+        px(6, 12, 4, 1, "#f7cd54") +
+        px(7, 13, 2, 1, "#fff3b8");
+    } else if (potStyle === "smile") {
+      base +=
+        px(6, 12, 1, 1, "#3b3035") +
+        px(9, 12, 1, 1, "#3b3035") +
+        px(7, 13, 2, 1, "#3b3035") +
+        px(5, 13, 1, 1, "#f28cb1") +
+        px(10, 13, 1, 1, "#f28cb1");
+    }
+
+    return base;
   }
 
   function getPlantGrowthPixels(flowerId, stage) {
@@ -481,8 +1033,8 @@
     );
   }
 
-  function getPlantStageSvg(flowerId, stage, size, potColorId) {
-    const pot = getPotBasePixels(potColorId || "terracotta");
+  function getPlantStageSvg(flowerId, stage, size, potColorId, potStyle) {
+    const pot = getPotBasePixels(potColorId || "terracotta", potStyle || "classic");
     const plant = getPlantGrowthPixels(flowerId, stage);
     return makePixelSvg(pot + plant, size);
   }
@@ -569,6 +1121,217 @@
     );
   }
 
+  function getExpenseCoinSvg(size) {
+    return makePixelSvg(
+      px(5, 2, 6, 1, "#c98c16") +
+        px(4, 3, 8, 1, "#f7cd54") +
+        px(3, 4, 10, 8, "#f7cd54") +
+        px(4, 4, 1, 8, "#fff3b8") +
+        px(11, 4, 2, 8, "#e6b032") +
+        px(4, 12, 8, 1, "#e6b032") +
+        px(5, 13, 6, 1, "#c98c16") +
+        px(7, 5, 2, 6, "#c98c16") +
+        px(6, 6, 1, 2, "#c98c16") +
+        px(9, 8, 1, 2, "#c98c16"),
+      size
+    );
+  }
+
+  function getSavingsJarSvg(fillPercent, isReached, size) {
+    const svgSize = size || 78;
+    const clampedPct = Math.max(0, Math.min(100, Number(fillPercent) || 0));
+
+    function jpx(x, y, w, h, fill) {
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"/>';
+    }
+
+    function coin(x, y) {
+      return (
+        jpx(x, y, 3, 2, "#f7cd54") +
+        jpx(x, y, 1, 1, "#fff3b8") +
+        jpx(x + 2, y + 1, 1, 1, "#c98c16") +
+        jpx(x, y + 2, 3, 1, "#c98c16")
+      );
+    }
+
+    // Pixel glass jar frame (24x24 grid)
+    let jar =
+      // Cork lid
+      jpx(8, 1, 8, 2, "#c99a68") +
+      jpx(9, 1, 2, 1, "#f0d4ae") +
+      jpx(8, 3, 8, 1, "#9c7248") +
+      // Jar neck & rim
+      jpx(7, 4, 10, 1, "#8fb5cf") +
+      jpx(8, 4, 8, 1, "#ffffff") +
+      // Jar outer outline + translucent glass interior
+      jpx(5, 5, 14, 1, "#8fb5cf") +
+      jpx(4, 6, 1, 15, "#8fb5cf") +
+      jpx(19, 6, 1, 15, "#8fb5cf") +
+      jpx(5, 21, 14, 1, "#8fb5cf") +
+      jpx(5, 6, 14, 15, "#eef7fc") +
+      // Glass inner bottom shadow
+      jpx(5, 20, 14, 1, "#d8ebf7");
+
+    // Ordered stack of 18 coins nestled inside the jar bottom-to-top
+    const coinPositions = [
+      // Bottom layer (y=18)
+      [6, 18], [9, 18], [12, 18], [15, 18],
+      // Row 2 (y=16)
+      [7, 16], [10, 16], [13, 16], [15, 15],
+      // Row 3 (y=13..14)
+      [6, 14], [9, 13], [12, 13],
+      // Row 4 (y=11..12)
+      [7, 11], [11, 11], [14, 10],
+      // Row 5 (y=8..9)
+      [8, 9], [12, 8],
+      // Top coins (y=6..7)
+      [9, 6], [13, 6]
+    ];
+
+    const visibleCoins =
+      clampedPct <= 0
+        ? 0
+        : Math.min(coinPositions.length, Math.max(1, Math.round((clampedPct / 100) * coinPositions.length)));
+
+    if (visibleCoins > 0) {
+      // Soft golden coin bed glow behind bottom coins
+      jar += jpx(5, 19, 14, 2, "#fae596");
+      for (let i = 0; i < visibleCoins; i += 1) {
+        jar += coin(coinPositions[i][0], coinPositions[i][1]);
+      }
+    }
+
+    // Crisp vertical glass shine & measuring tick marks on top of coins
+    jar +=
+      jpx(6, 7, 1, 11, "#ffffff") +
+      jpx(7, 7, 1, 2, "#ffffff") +
+      jpx(17, 9, 1, 1, "#b8d7eb") +
+      jpx(17, 13, 1, 1, "#b8d7eb") +
+      jpx(17, 17, 1, 1, "#b8d7eb");
+
+    // Celebration sparkles when goal is reached
+    if (isReached) {
+      jar +=
+        jpx(2, 4, 1, 3, "#f7cd54") +
+        jpx(1, 5, 3, 1, "#f7cd54") +
+        jpx(21, 3, 1, 3, "#f28cb1") +
+        jpx(20, 4, 3, 1, "#f28cb1");
+    }
+
+    return (
+      '<svg width="' +
+      svgSize +
+      '" height="' +
+      svgSize +
+      '" viewBox="0 0 24 24" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
+      jar +
+      "</svg>"
+    );
+  }
+
+  function getProfilePixelAvatarSvg(avatarId, size) {
+    const svgSize = size || 36;
+    if (avatarId === "sunflower") return getSunflowerLogoSvg(svgSize);
+    if (avatarId === "daisy") return getPlantStageSvg("daisy", 3, svgSize, "cream", "classic");
+    if (avatarId === "tulip") return getPlantStageSvg("tulip", 3, svgSize, "pink", "heart");
+    if (avatarId === "sakura") return getPlantStageSvg("sakura", 3, svgSize, "lavender", "classic");
+    if (avatarId === "cat") {
+      return makePixelSvg(
+        px(3, 3, 2, 3, "#f5b8c8") +
+          px(11, 3, 2, 3, "#f5b8c8") +
+          px(3, 5, 10, 7, "#fff4e6") +
+          px(4, 4, 2, 1, "#fff4e6") +
+          px(10, 4, 2, 1, "#fff4e6") +
+          px(5, 8, 1, 2, "#3b3035") +
+          px(10, 8, 1, 2, "#3b3035") +
+          px(7, 9, 2, 1, "#e8769b") +
+          px(4, 10, 2, 1, "#f7b5cf") +
+          px(10, 10, 2, 1, "#f7b5cf"),
+        svgSize
+      );
+    }
+    if (avatarId === "bunny") {
+      return makePixelSvg(
+        px(4, 1, 2, 5, "#ffffff") +
+          px(10, 1, 2, 5, "#ffffff") +
+          px(5, 2, 1, 3, "#f7b5cf") +
+          px(10, 2, 1, 3, "#f7b5cf") +
+          px(4, 6, 8, 7, "#ffffff") +
+          px(3, 7, 10, 5, "#ffffff") +
+          px(5, 9, 1, 1, "#3b3035") +
+          px(10, 9, 1, 1, "#3b3035") +
+          px(7, 10, 2, 1, "#e8769b") +
+          px(4, 11, 2, 1, "#ffd4e3") +
+          px(10, 11, 2, 1, "#ffd4e3"),
+        svgSize
+      );
+    }
+    if (avatarId === "bear") {
+      return makePixelSvg(
+        px(3, 3, 3, 3, "#c99a68") +
+          px(10, 3, 3, 3, "#c99a68") +
+          px(4, 4, 1, 1, "#f0d4ae") +
+          px(11, 4, 1, 1, "#f0d4ae") +
+          px(3, 5, 10, 8, "#d4a373") +
+          px(6, 9, 4, 3, "#f5e6d3") +
+          px(5, 8, 1, 1, "#3b3035") +
+          px(10, 8, 1, 1, "#3b3035") +
+          px(7, 9, 2, 1, "#6b4c3b") +
+          px(4, 10, 2, 1, "#f28cb1") +
+          px(10, 10, 2, 1, "#f28cb1"),
+        svgSize
+      );
+    }
+    if (avatarId === "panda") {
+      return makePixelSvg(
+        px(3, 3, 3, 3, "#3b3035") +
+          px(10, 3, 3, 3, "#3b3035") +
+          px(4, 4, 8, 1, "#d9dfe6") +
+          px(3, 5, 10, 8, "#d9dfe6") +
+          px(4, 5, 8, 7, "#ffffff") +
+          px(3, 6, 10, 6, "#ffffff") +
+          px(4, 7, 3, 3, "#3b3035") +
+          px(9, 7, 3, 3, "#3b3035") +
+          px(5, 8, 1, 1, "#ffffff") +
+          px(10, 8, 1, 1, "#ffffff") +
+          px(7, 10, 2, 1, "#3b3035") +
+          px(4, 11, 2, 1, "#f7b5cf") +
+          px(10, 11, 2, 1, "#f7b5cf"),
+        svgSize
+      );
+    }
+    if (avatarId === "polar-bear") {
+      return makePixelSvg(
+        px(3, 3, 3, 3, "#c5dced") +
+          px(10, 3, 3, 3, "#c5dced") +
+          px(4, 4, 1, 1, "#eef6fc") +
+          px(11, 4, 1, 1, "#eef6fc") +
+          px(3, 5, 10, 8, "#c5dced") +
+          px(4, 5, 8, 7, "#ffffff") +
+          px(3, 6, 10, 6, "#ffffff") +
+          px(6, 9, 4, 3, "#e4f0fa") +
+          px(5, 8, 1, 1, "#3b3035") +
+          px(10, 8, 1, 1, "#3b3035") +
+          px(7, 9, 2, 1, "#55687a") +
+          px(4, 10, 2, 1, "#f7c5d8") +
+          px(10, 10, 2, 1, "#f7c5d8"),
+        svgSize
+      );
+    }
+    // Star
+    return makePixelSvg(
+      px(7, 1, 2, 3, "#f7cd54") +
+        px(6, 4, 4, 2, "#f7cd54") +
+        px(2, 6, 12, 3, "#f7cd54") +
+        px(4, 9, 8, 2, "#eab638") +
+        px(4, 11, 3, 3, "#eab638") +
+        px(9, 11, 3, 3, "#eab638") +
+        px(6, 7, 1, 1, "#3b3035") +
+        px(9, 7, 1, 1, "#3b3035"),
+      svgSize
+    );
+  }
+
   function getWeatherSvg(condition, size) {
     if (condition === "partly-cloudy") {
       return makePixelSvg(
@@ -640,9 +1403,116 @@
     );
   }
 
-  function applyPageTheme() {
-    document.body.classList.remove("theme-cream", "theme-pink", "theme-sage", "theme-lavender");
-    document.body.classList.add("theme-" + (appState.pageTheme || "cream"));
+  function applyPageTheme(themeOverride) {
+    const validThemes = ["cream", "pink", "sage", "lavender", "butter", "sky"];
+    const profileTheme = appState && appState.profile ? appState.profile.accentColor : "";
+    const candidate = themeOverride || profileTheme || (appState && appState.pageTheme) || "pink";
+    const resolvedTheme = validThemes.indexOf(candidate) !== -1 ? candidate : "cream";
+
+    validThemes.forEach(function (t) {
+      document.body.classList.remove("theme-" + t);
+    });
+    document.body.classList.add("theme-" + resolvedTheme);
+  }
+
+  function getItemColorClass(colorId) {
+    if (!colorId || colorId === "theme") return "";
+    const valid = PASTEL_COLORS.some(function (c) {
+      return c.id === colorId;
+    });
+    return valid ? " pastel-" + colorId : "";
+  }
+
+  function renderEntryColorSwatches(container, currentColorId, onSelect) {
+    if (!container) return;
+    container.innerHTML = "";
+    let activeId = currentColorId && currentColorId !== "theme" ? currentColorId : "theme";
+
+    const updateActiveState = function (chosenId) {
+      activeId = chosenId;
+      container.querySelectorAll("button[data-entry-color]").forEach(function (b) {
+        const isCurrent = b.getAttribute("data-entry-color") === activeId;
+        b.classList.toggle("is-active", isCurrent);
+        b.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+      });
+    };
+
+    const themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.setAttribute("data-entry-color", "theme");
+    themeBtn.className =
+      "swatch-btn swatch-btn-sm swatch-btn-theme" + (activeId === "theme" ? " is-active" : "");
+    themeBtn.title = "Match App Theme";
+    themeBtn.setAttribute("aria-label", "Match App Theme");
+    themeBtn.setAttribute("aria-pressed", activeId === "theme" ? "true" : "false");
+    themeBtn.addEventListener("click", function () {
+      updateActiveState("theme");
+      onSelect("theme");
+    });
+    container.appendChild(themeBtn);
+
+    PASTEL_COLORS.forEach(function (opt) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-entry-color", opt.id);
+      btn.className = "swatch-btn swatch-btn-sm" + (opt.id === activeId ? " is-active" : "");
+      btn.style.backgroundColor = opt.hex;
+      btn.title = opt.label;
+      btn.setAttribute("aria-label", opt.label);
+      btn.setAttribute("aria-pressed", opt.id === activeId ? "true" : "false");
+      btn.addEventListener("click", function () {
+        updateActiveState(opt.id);
+        onSelect(opt.id);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function createInlineColorField(initialColorId, onSelect) {
+    const field = document.createElement("div");
+    field.className = "form-field form-field-color";
+    const lbl = document.createElement("span");
+    lbl.className = "field-label-text";
+    lbl.textContent = "Color";
+    const swatches = document.createElement("div");
+    swatches.className = "swatch-group entry-color-swatches";
+    swatches.setAttribute("role", "group");
+    swatches.setAttribute("aria-label", "Choose entry color");
+    renderEntryColorSwatches(swatches, initialColorId, onSelect);
+    field.appendChild(lbl);
+    field.appendChild(swatches);
+    return field;
+  }
+
+  function renderCreateFormColorPickers() {
+    renderEntryColorSwatches(
+      document.getElementById("reminder-color-picker"),
+      pendingReminderColor,
+      function (colorId) {
+        pendingReminderColor = colorId;
+      }
+    );
+    renderEntryColorSwatches(
+      document.getElementById("task-color-picker"),
+      pendingTaskColor,
+      function (colorId) {
+        pendingTaskColor = colorId;
+      }
+    );
+    renderEntryColorSwatches(
+      document.getElementById("habit-color-picker"),
+      pendingHabitColor,
+      function (colorId) {
+        pendingHabitColor = colorId;
+      }
+    );
+    renderEntryColorSwatches(
+      document.getElementById("journal-color-picker"),
+      pendingJournalColor,
+      function (colorId) {
+        pendingJournalColor = colorId;
+      }
+    );
   }
 
   function renderSwatchButtons(container, options, activeId, isSmall, onSelect) {
@@ -670,7 +1540,7 @@
   // --------------------------------------------------------------------------
   // 5. Status Banner Helper
   // --------------------------------------------------------------------------
-  function showMessage(text, isWarning) {
+  function showMessage(text, isWarning, durationMs) {
     const banner = document.getElementById("status-banner");
     if (!banner) return;
 
@@ -681,9 +1551,10 @@
     if (toastTimer) {
       clearTimeout(toastTimer);
     }
+    const timeout = typeof durationMs === "number" && durationMs > 0 ? durationMs : 3600;
     toastTimer = setTimeout(function () {
       banner.hidden = true;
-    }, 3600);
+    }, timeout);
   }
 
   function triggerPetalConfetti(count) {
@@ -736,7 +1607,7 @@
   // 6. Navigation
   // --------------------------------------------------------------------------
   function switchSection(sectionName) {
-    const validSections = ["home", "planner", "garden", "habits", "journal"];
+    const validSections = ["home", "planner", "garden", "habits", "journal", "expenses"];
     if (validSections.indexOf(sectionName) === -1) return;
 
     activeSection = sectionName;
@@ -775,22 +1646,9 @@
   function renderHomeSection() {
     applyPageTheme();
 
-    const themePicker = document.getElementById("page-theme-picker");
-    renderSwatchButtons(themePicker, PAGE_THEMES, appState.pageTheme, false, function (themeId) {
-      appState.pageTheme = themeId;
-      saveState();
-      applyPageTheme();
-      renderHomeSection();
-    });
-
     const dateEl = document.getElementById("home-date");
     if (dateEl) {
       dateEl.textContent = formatDisplayDate(new Date());
-    }
-
-    const homeSeedsEl = document.getElementById("home-seeds");
-    if (homeSeedsEl) {
-      homeSeedsEl.textContent = appState.seeds + (appState.seeds === 1 ? " Seed" : " Seeds");
     }
 
     const totalTasks = appState.tasks.length;
@@ -799,71 +1657,89 @@
     }).length;
     const percent = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
 
-    const ratioEl = document.getElementById("home-task-ratio");
     const trackEl = document.getElementById("home-progress-track");
     const fillEl = document.getElementById("home-progress-fill");
-    const textEl = document.getElementById("home-progress-text");
+    const taskCardEl = document.querySelector('.summary-card[data-section-jump="planner"]');
 
-    if (ratioEl) ratioEl.textContent = completedTasks + " / " + totalTasks + " Done";
     if (trackEl) trackEl.setAttribute("aria-valuenow", String(percent));
     if (fillEl) fillEl.style.width = percent + "%";
-    if (textEl) textEl.textContent = percent + "% completed";
+    if (taskCardEl) {
+      taskCardEl.title = "Tasks: " + completedTasks + " / " + totalTasks + " done (" + percent + "%)";
+    }
 
     const totalHabits = appState.habits.length;
     const doneHabits = appState.habits.filter(function (h) {
       return h.doneToday;
     }).length;
     const habitPercent = totalHabits === 0 ? 0 : Math.round((doneHabits / totalHabits) * 100);
-    const habitRatioEl = document.getElementById("home-habit-ratio");
     const habitTrackEl = document.getElementById("home-habit-progress-track");
     const habitFillEl = document.getElementById("home-habit-progress-fill");
-    const habitTextEl = document.getElementById("home-habit-progress-text");
+    const habitCardEl = document.querySelector('.summary-card[data-section-jump="habits"]');
 
-    if (habitRatioEl) {
-      habitRatioEl.textContent = doneHabits + " / " + totalHabits + " Done";
-    }
     if (habitTrackEl) habitTrackEl.setAttribute("aria-valuenow", String(habitPercent));
     if (habitFillEl) habitFillEl.style.width = habitPercent + "%";
-    if (habitTextEl) habitTextEl.textContent = habitPercent + "% completed today";
+    if (habitCardEl) {
+      habitCardEl.title = "Habits: " + doneHabits + " / " + totalHabits + " today (" + habitPercent + "%)";
+    }
 
+    const totalPots = appState.gardenPots.length || TOTAL_POTS;
     const bloomedCount = appState.gardenPots.filter(function (p) {
       return p.stage === 3;
     }).length;
-    const growingCount = appState.gardenPots.filter(function (p) {
-      return p.flowerId !== null && p.stage > 0 && p.stage < 3;
-    }).length;
-    const gardenPercent = Math.round((bloomedCount / TOTAL_POTS) * 100);
+    const gardenPercent = Math.round((bloomedCount / totalPots) * 100);
     const gardenTrackEl = document.getElementById("home-garden-progress-track");
     const gardenFillEl = document.getElementById("home-garden-progress-fill");
-    const gardenSummaryEl = document.getElementById("home-garden-summary");
+    const gardenCardEl = document.querySelector('.summary-card[data-section-jump="garden"]');
 
     if (gardenTrackEl) gardenTrackEl.setAttribute("aria-valuenow", String(gardenPercent));
     if (gardenFillEl) gardenFillEl.style.width = gardenPercent + "%";
-    if (gardenSummaryEl) {
-      gardenSummaryEl.textContent =
-        bloomedCount + " / " + TOTAL_POTS + " blooming · " + growingCount + " growing";
+    if (gardenCardEl) {
+      gardenCardEl.title = "Garden: " + bloomedCount + " / " + totalPots + " pots blooming";
     }
 
     const entries = Array.isArray(appState.journalEntries) ? appState.journalEntries : [];
-    const journalCountEl = document.getElementById("home-journal-count");
-    const journalLatestEl = document.getElementById("home-journal-latest");
-    if (journalCountEl) {
-      journalCountEl.textContent = entries.length + (entries.length === 1 ? " Entry" : " Entries");
-    }
-    if (journalLatestEl) {
-      if (entries.length === 0) {
-        journalLatestEl.textContent = "No reflections written yet";
-      } else {
-        const sortedEntries = entries.slice().sort(function (a, b) {
-          return (b.date || "").localeCompare(a.date || "");
-        });
-        const latest = sortedEntries[0];
-        journalLatestEl.textContent =
-          (latest.mood ? latest.mood + " · " : "") + formatShortDate(latest.date);
-      }
+    const todayStr = getTodayString();
+    const entriesToday = entries.filter(function (e) {
+      return e.date === todayStr;
+    }).length;
+    const journalPercent = entriesToday > 0 ? 100 : 0;
+    const journalTrackEl = document.getElementById("home-journal-progress-track");
+    const journalFillEl = document.getElementById("home-journal-progress-fill");
+    const journalCardEl = document.querySelector('.summary-card[data-section-jump="journal"]');
+
+    if (journalTrackEl) journalTrackEl.setAttribute("aria-valuenow", String(journalPercent));
+    if (journalFillEl) journalFillEl.style.width = journalPercent + "%";
+    if (journalCardEl) {
+      journalCardEl.title =
+        entriesToday > 0
+          ? "Journal: Reflected today (" + entries.length + " total)"
+          : "Journal: No entry today yet (" + entries.length + " total)";
     }
 
-    // Interactive Up Next Today preview (up to 4 tasks, pending first, preserving colors & emojis)
+    const expenseSummary = getExpenseTotals();
+    const homeExpenseTrack = document.getElementById("home-expense-progress-track");
+    const homeExpenseFill = document.getElementById("home-expense-progress-fill");
+    const expenseCardEl = document.querySelector('.summary-card[data-section-jump="expenses"]');
+
+    if (homeExpenseTrack) {
+      homeExpenseTrack.setAttribute("aria-valuenow", String(Math.min(100, expenseSummary.budgetPercent)));
+    }
+    if (homeExpenseFill) {
+      homeExpenseFill.style.width = Math.min(100, expenseSummary.budgetPercent) + "%";
+      homeExpenseFill.classList.toggle("progress-fill-over", expenseSummary.isOverBudget);
+    }
+    if (expenseCardEl) {
+      expenseCardEl.title =
+        "Expenses: " +
+        formatCurrency(expenseSummary.monthTotal) +
+        " spent" +
+        (expenseSummary.monthSaved > 0 ? " + " + formatCurrency(expenseSummary.monthSaved) + " saved" : "") +
+        " this month (" +
+        expenseSummary.budgetPercent +
+        "% of budget)";
+    }
+
+    // Interactive Up Next Today preview (up to 4 tasks, pending first, preserving custom colors & emojis)
     const previewList = document.getElementById("home-task-preview");
     if (previewList) {
       previewList.innerHTML = "";
@@ -880,7 +1756,7 @@
 
         sortedTasks.slice(0, 4).forEach(function (task) {
           const li = document.createElement("li");
-          const colorClass = " pastel-" + (task.color || "cream");
+          const colorClass = getItemColorClass(task.color);
           li.className = "overview-task-item" + colorClass + (task.completed ? " is-done" : "");
 
           const left = document.createElement("div");
@@ -1092,7 +1968,10 @@
         location: coords.location || "Local Weather",
         lastUpdated: Date.now()
       };
-      saveState();
+      // Avoid overwriting cloud data with initial starter state if background weather
+      // detection resolves before initial cloud hydration finishes.
+      const skipPreHydrationSync = !preferGps && !hasHydratedFromCloud;
+      saveState(skipPreHydrationSync);
     } catch (error) {
       if (!appState.weather || typeof appState.weather.tempC !== "number") {
         appState.weather = {
@@ -1168,7 +2047,9 @@
   }
 
   function doesReminderMatchDate(rem, isoDate) {
-    if (!rem || !rem.date || !isoDate) return false;
+    if (!rem || typeof rem.date !== "string" || typeof isoDate !== "string" || !rem.date || !isoDate) {
+      return false;
+    }
     if (isSpecialReminder(rem)) {
       return rem.date.slice(5) === isoDate.slice(5);
     }
@@ -1176,9 +2057,10 @@
   }
 
   function getNextOccurrenceIso(rem, todayIso) {
-    if (!rem || !rem.date) return todayIso;
+    if (!rem || typeof rem.date !== "string" || !rem.date) return todayIso;
     if (!isSpecialReminder(rem)) return rem.date;
-    const todayYear = Number(todayIso.slice(0, 4));
+    const todayYear = Number(asStr(todayIso, "").slice(0, 4));
+    if (!Number.isFinite(todayYear)) return rem.date;
     const mmdd = rem.date.slice(5);
     const thisYearIso = todayYear + "-" + mmdd;
     if (thisYearIso >= todayIso) {
@@ -1188,11 +2070,20 @@
   }
 
   function getDaysUntilLabel(targetIso, todayIso) {
+    if (typeof targetIso !== "string" || typeof todayIso !== "string") return "";
     const tParts = targetIso.split("-");
     const cParts = todayIso.split("-");
     if (tParts.length !== 3 || cParts.length !== 3) return "";
-    const targetMs = new Date(Number(tParts[0]), Number(tParts[1]) - 1, Number(tParts[2])).getTime();
-    const todayMs = new Date(Number(cParts[0]), Number(cParts[1]) - 1, Number(cParts[2])).getTime();
+    const ty = Number(tParts[0]);
+    const tm = Number(tParts[1]);
+    const td = Number(tParts[2]);
+    const cy = Number(cParts[0]);
+    const cm = Number(cParts[1]);
+    const cd = Number(cParts[2]);
+    if (!Number.isFinite(ty + tm + td + cy + cm + cd)) return "";
+    const targetMs = new Date(ty, tm - 1, td).getTime();
+    const todayMs = new Date(cy, cm - 1, cd).getTime();
+    if (Number.isNaN(targetMs) || Number.isNaN(todayMs)) return "";
     const diffDays = Math.round((targetMs - todayMs) / 86400000);
     if (diffDays === 0) return "Today!";
     if (diffDays === 1) return "Tomorrow";
@@ -1201,11 +2092,16 @@
   }
 
   function jumpCalendarToDate(isoDate, openSelectedDay) {
-    if (!isoDate) return;
+    if (typeof isoDate !== "string" || !isoDate) return;
     const parts = isoDate.split("-");
     if (parts.length !== 3) return;
-    calendarViewYear = Number(parts[0]);
-    calendarViewMonth = Number(parts[1]) - 1;
+    const yr = Number(parts[0]);
+    const mo = Number(parts[1]) - 1;
+    if (!Number.isFinite(yr) || yr < 1900 || yr > 2199 || !Number.isFinite(mo) || mo < 0 || mo > 11) {
+      return;
+    }
+    calendarViewYear = yr;
+    calendarViewMonth = mo;
     selectedCalendarDate = isoDate;
     if (openSelectedDay) {
       reminderViewMode = "selected";
@@ -1279,12 +2175,18 @@
     dotsRow.className = "cal-dots-row";
     dayReminders.slice(0, 3).forEach(function (r) {
       const colorInfo =
-        PASTEL_COLORS.find(function (c) {
-          return c.id === r.color;
-        }) || PASTEL_COLORS[1];
+        r.color && r.color !== "theme"
+          ? PASTEL_COLORS.find(function (c) {
+              return c.id === r.color;
+            })
+          : null;
       const dot = document.createElement("span");
-      dot.className = "cal-dot";
-      dot.style.backgroundColor = colorInfo.hex;
+      if (colorInfo) {
+        dot.className = "cal-dot";
+        dot.style.backgroundColor = colorInfo.hex;
+      } else {
+        dot.className = "cal-dot is-theme";
+      }
       dotsRow.appendChild(dot);
     });
     btn.appendChild(dotsRow);
@@ -1307,28 +2209,14 @@
         "pastel-butter",
         "pastel-sky"
       );
-      calendarCard.classList.add("pastel-" + (appState.calendarColor || "cream"));
     }
 
-    const calColorPicker = document.getElementById("calendar-color-picker");
-    renderSwatchButtons(calColorPicker, PASTEL_COLORS, appState.calendarColor || "cream", true, function (colorId) {
-      appState.calendarColor = colorId;
-      saveState();
-      renderCalendarWidget();
-    });
-
-    const reminderColorPicker = document.getElementById("reminder-color-picker");
-    renderSwatchButtons(
-      reminderColorPicker,
-      PASTEL_COLORS,
-      appState.selectedReminderColor || "pink",
-      true,
-      function (colorId) {
-        appState.selectedReminderColor = colorId;
-        saveState();
-        renderCalendarWidget();
-      }
-    );
+    if (!Number.isFinite(calendarViewYear) || calendarViewYear < 1900 || calendarViewYear > 2199) {
+      calendarViewYear = new Date().getFullYear();
+    }
+    if (!Number.isFinite(calendarViewMonth) || calendarViewMonth < 0 || calendarViewMonth > 11) {
+      calendarViewMonth = new Date().getMonth();
+    }
 
     const monthSelect = document.getElementById("cal-month-select");
     if (monthSelect) {
@@ -1345,9 +2233,9 @@
       }
       yearsSet.add(calendarViewYear);
       reminders.forEach(function (r) {
-        if (r.date && r.date.length >= 4) {
+        if (r && typeof r.date === "string" && r.date.length >= 4) {
           const yr = Number(r.date.slice(0, 4));
-          if (!Number.isNaN(yr) && yr > 1900 && yr < 2200) yearsSet.add(yr);
+          if (Number.isFinite(yr) && yr > 1900 && yr < 2200) yearsSet.add(yr);
         }
       });
 
@@ -1447,10 +2335,12 @@
     if (reminderViewMode === "upcoming") {
       visibleReminders = reminders
         .filter(function (r) {
-          return getNextOccurrenceIso(r, todayIso) >= todayIso;
+          return asStr(getNextOccurrenceIso(r, todayIso), "") >= todayIso;
         })
         .sort(function (a, b) {
-          return getNextOccurrenceIso(a, todayIso).localeCompare(getNextOccurrenceIso(b, todayIso));
+          return asStr(getNextOccurrenceIso(a, todayIso), "").localeCompare(
+            asStr(getNextOccurrenceIso(b, todayIso), "")
+          );
         });
     } else {
       visibleReminders = reminders.filter(function (r) {
@@ -1477,7 +2367,7 @@
       const isSpecial = isSpecialReminder(rem);
       const li = document.createElement("li");
       li.className =
-        "reminder-item pastel-" + (rem.color || "pink") + (isSpecial ? " is-special" : "");
+        "reminder-item" + getItemColorClass(rem.color) + (isSpecial ? " is-special" : "");
 
       const topRow = document.createElement("div");
       topRow.className = "reminder-item-top";
@@ -1543,25 +2433,6 @@
       topRow.appendChild(actionsDiv);
       li.appendChild(topRow);
 
-      // Quick color customization bar
-      const customizeBar = document.createElement("div");
-      customizeBar.className = "task-customize-bar";
-      const colorRow = document.createElement("div");
-      colorRow.className = "inline-color-row";
-      const colorLabel = document.createElement("span");
-      colorLabel.className = "muted-text";
-      colorLabel.textContent = "Color:";
-      colorRow.appendChild(colorLabel);
-
-      const swatchWrap = document.createElement("div");
-      swatchWrap.className = "inline-color-row";
-      renderSwatchButtons(swatchWrap, PASTEL_COLORS, rem.color || "pink", true, function (newColor) {
-        setReminderColor(rem.id, newColor);
-      });
-      colorRow.appendChild(swatchWrap);
-      customizeBar.appendChild(colorRow);
-      li.appendChild(customizeBar);
-
       // Inline edit form for reminder
       if (editingReminderId === rem.id) {
         const editPanel = document.createElement("form");
@@ -1617,6 +2488,13 @@
         catField.appendChild(catLbl);
         catField.appendChild(catSelect);
 
+        let editedColor = rem.color || "theme";
+        const colorField = createInlineColorField(editedColor, function (newColor) {
+          editedColor = newColor;
+          li.className =
+            "reminder-item" + getItemColorClass(editedColor) + (isSpecial ? " is-special" : "");
+        });
+
         const saveBtn = document.createElement("button");
         saveBtn.type = "submit";
         saveBtn.className = "btn btn-small btn-primary";
@@ -1626,6 +2504,7 @@
         editPanel.appendChild(emojiField);
         editPanel.appendChild(dateField);
         editPanel.appendChild(catField);
+        editPanel.appendChild(colorField);
         editPanel.appendChild(saveBtn);
 
         editPanel.addEventListener("submit", function (event) {
@@ -1640,7 +2519,8 @@
             updatedTitle,
             dateInput.value || getTodayString(),
             catSelect.value,
-            emojiInput.value.trim()
+            emojiInput.value.trim(),
+            editedColor
           );
         });
 
@@ -1652,13 +2532,6 @@
   }
 
   function renderPlannerSection() {
-    const taskColorPicker = document.getElementById("task-color-picker");
-    renderSwatchButtons(taskColorPicker, PASTEL_COLORS, appState.selectedTaskColor, false, function (colorId) {
-      appState.selectedTaskColor = colorId;
-      saveState();
-      renderPlannerSection();
-    });
-
     const totalTasks = appState.tasks.length;
     const completedTasks = appState.tasks.filter(function (t) {
       return t.completed;
@@ -1705,7 +2578,7 @@
 
     filteredTasks.forEach(function (task) {
       const li = document.createElement("li");
-      const colorClass = " pastel-" + (task.color || "cream");
+      const colorClass = getItemColorClass(task.color);
       li.className = "task-item" + colorClass + (task.completed ? " is-completed" : "");
 
       const topRow = document.createElement("div");
@@ -1785,28 +2658,6 @@
       topRow.appendChild(actionsDiv);
       li.appendChild(topRow);
 
-      // Quick 1-click color customization bar
-      const customizeBar = document.createElement("div");
-      customizeBar.className = "task-customize-bar";
-
-      const colorRow = document.createElement("div");
-      colorRow.className = "inline-color-row";
-
-      const colorLabel = document.createElement("span");
-      colorLabel.className = "muted-text";
-      colorLabel.textContent = "Color:";
-      colorRow.appendChild(colorLabel);
-
-      const swatchWrap = document.createElement("div");
-      swatchWrap.className = "inline-color-row";
-      renderSwatchButtons(swatchWrap, PASTEL_COLORS, task.color || "cream", true, function (newColor) {
-        setTaskColor(task.id, newColor);
-      });
-      colorRow.appendChild(swatchWrap);
-      customizeBar.appendChild(colorRow);
-
-      li.appendChild(customizeBar);
-
       // Inline edit form when editing this task
       if (editingTaskId === task.id) {
         const editPanel = document.createElement("form");
@@ -1862,6 +2713,13 @@
         dateField.appendChild(dateLabel);
         dateField.appendChild(dateInput);
 
+        let editedColor = task.color || "theme";
+        const colorField = createInlineColorField(editedColor, function (newColor) {
+          editedColor = newColor;
+          li.className =
+            "task-item" + getItemColorClass(editedColor) + (task.completed ? " is-completed" : "");
+        });
+
         const saveBtn = document.createElement("button");
         saveBtn.type = "submit";
         saveBtn.className = "btn btn-small btn-primary";
@@ -1871,6 +2729,7 @@
         editPanel.appendChild(emojiField);
         editPanel.appendChild(catField);
         editPanel.appendChild(dateField);
+        editPanel.appendChild(colorField);
         editPanel.appendChild(saveBtn);
 
         editPanel.addEventListener("submit", function (event) {
@@ -1885,7 +2744,8 @@
             updatedTitle,
             catSelect.value,
             dateInput.value || getTodayString(),
-            emojiInput.value.trim()
+            emojiInput.value.trim(),
+            editedColor
           );
         });
 
@@ -1897,17 +2757,33 @@
   }
 
   function renderGardenSection() {
+    document.querySelectorAll("[data-shop-tab]").forEach(function (btn) {
+      const isTabActive = btn.getAttribute("data-shop-tab") === activeShopTab;
+      btn.classList.toggle("active", isTabActive);
+    });
+    const seedsPanel = document.getElementById("shop-seeds-panel");
+    const potsPanel = document.getElementById("shop-pots-panel");
+    if (seedsPanel) seedsPanel.hidden = activeShopTab !== "seeds";
+    if (potsPanel) potsPanel.hidden = activeShopTab !== "pots";
+
     const balanceEl = document.getElementById("garden-seed-balance");
     if (balanceEl) {
       balanceEl.textContent = appState.seeds + (appState.seeds === 1 ? " Seed" : " Seeds");
     }
 
+    const bookCountBadge = document.getElementById("garden-book-count-badge");
+    if (bookCountBadge) {
+      const bookCount = Array.isArray(appState.collectionBook) ? appState.collectionBook.length : 0;
+      bookCountBadge.textContent = String(bookCount);
+    }
+
+    const totalPots = appState.gardenPots.length || TOTAL_POTS;
     const bloomedCount = appState.gardenPots.filter(function (p) {
       return p.stage === 3;
     }).length;
     const bloomCountEl = document.getElementById("garden-bloom-count");
     if (bloomCountEl) {
-      bloomCountEl.textContent = bloomedCount + " / " + TOTAL_POTS + " Pots Blooming";
+      bloomCountEl.textContent = bloomedCount + " / " + totalPots + " Pots Blooming";
     }
 
     const selectedFlower =
@@ -1967,7 +2843,46 @@
       });
     }
 
-    // Render 9 Garden Pots
+    // Render Pot Shop Styles
+    const potShopGrid = document.getElementById("pot-shop-grid");
+    if (potShopGrid) {
+      potShopGrid.innerHTML = "";
+
+      POT_SHOP_CATALOG.forEach(function (potItem, idx) {
+        const card = document.createElement("div");
+        card.className = "seed-packet-card";
+        const previewColor = POT_COLORS[idx % POT_COLORS.length].id;
+
+        const art = document.createElement("div");
+        art.className = "seed-packet-art";
+        art.innerHTML = getPlantStageSvg(null, 0, 46, previewColor, potItem.id);
+
+        const name = document.createElement("span");
+        name.className = "seed-packet-name";
+        name.textContent = potItem.name;
+
+        const cost = document.createElement("span");
+        cost.className = "seed-packet-cost tabular-num";
+        cost.textContent = potItem.cost + " Seeds";
+
+        const buyBtn = document.createElement("button");
+        buyBtn.type = "button";
+        buyBtn.className = "btn btn-small btn-primary";
+        buyBtn.textContent = "Buy Pot";
+        buyBtn.addEventListener("click", function () {
+          const nextPotColor = POT_COLORS[appState.gardenPots.length % POT_COLORS.length].id;
+          buyNewPot(potItem.id, nextPotColor);
+        });
+
+        card.appendChild(art);
+        card.appendChild(name);
+        card.appendChild(cost);
+        card.appendChild(buyBtn);
+        potShopGrid.appendChild(card);
+      });
+    }
+
+    // Render Garden Pots
     const potsGrid = document.getElementById("garden-pots-grid");
     if (potsGrid) {
       potsGrid.innerHTML = "";
@@ -1981,7 +2896,13 @@
 
         const artFrame = document.createElement("div");
         artFrame.className = "pot-art-frame";
-        artFrame.innerHTML = getPlantStageSvg(pot.flowerId, pot.stage, 84, pot.potColor);
+        artFrame.innerHTML = getPlantStageSvg(
+          pot.flowerId,
+          pot.stage,
+          84,
+          pot.potColor,
+          pot.potStyle || "classic"
+        );
 
         const titleEl = document.createElement("h3");
         titleEl.className = "pot-title";
@@ -1992,8 +2913,14 @@
         const actionsDiv = document.createElement("div");
         actionsDiv.className = "pot-actions";
 
+        const potStyleInfo = POT_SHOP_CATALOG.find(function (p) {
+          return p.id === (pot.potStyle || "classic");
+        });
+        const styleSuffix =
+          potStyleInfo && potStyleInfo.id !== "classic" ? " · " + potStyleInfo.name : "";
+
         if (!pot.flowerId) {
-          titleEl.textContent = "Pot #" + (pot.potIndex + 1) + " · Empty";
+          titleEl.textContent = "Pot #" + (pot.potIndex + 1) + styleSuffix + " · Empty";
           stageEl.textContent = "Ready for a seed";
 
           const plantBtn = document.createElement("button");
@@ -2013,11 +2940,11 @@
           titleEl.textContent = flowerInfo.name;
 
           if (pot.stage === 1) {
-            stageEl.textContent = "Stage 1/3 · Sprout";
+            stageEl.textContent = "Stage 1/3 · Sprout" + styleSuffix;
           } else if (pot.stage === 2) {
-            stageEl.textContent = "Stage 2/3 · Budding";
+            stageEl.textContent = "Stage 2/3 · Budding" + styleSuffix;
           } else {
-            stageEl.textContent = "Stage 3/3 · Full Bloom";
+            stageEl.textContent = "Stage 3/3 · Full Bloom" + styleSuffix;
           }
 
           if (pot.stage < 3) {
@@ -2030,12 +2957,20 @@
             });
             actionsDiv.appendChild(waterBtn);
           } else {
-            const bloomBtn = document.createElement("button");
-            bloomBtn.type = "button";
-            bloomBtn.className = "btn btn-small btn-outline";
-            bloomBtn.textContent = "Full Bloom";
-            bloomBtn.disabled = true;
-            actionsDiv.appendChild(bloomBtn);
+            const bookActionBtn = document.createElement("button");
+            bookActionBtn.type = "button";
+            if (pot.savedToBook) {
+              bookActionBtn.className = "btn btn-small btn-secondary";
+              bookActionBtn.textContent = "In Book ✓";
+              bookActionBtn.addEventListener("click", openCollectionBookModal);
+            } else {
+              bookActionBtn.className = "btn btn-small btn-primary";
+              bookActionBtn.textContent = "Add to Book";
+              bookActionBtn.addEventListener("click", function () {
+                openSaveFlowerModal(pot.potIndex);
+              });
+            }
+            actionsDiv.appendChild(bookActionBtn);
           }
 
           const clearBtn = document.createElement("button");
@@ -2048,39 +2983,16 @@
           actionsDiv.appendChild(clearBtn);
         }
 
-        const potColorRow = document.createElement("div");
-        potColorRow.className = "pot-color-row";
-        const potColorOptions = POT_COLORS.map(function (c) {
-          return { id: c.id, label: "Pot color: " + c.label, hex: c.main };
-        });
-        renderSwatchButtons(
-          potColorRow,
-          potColorOptions,
-          pot.potColor || "terracotta",
-          true,
-          function (newPotColor) {
-            setPotColor(pot.potIndex, newPotColor);
-          }
-        );
-
         card.appendChild(artFrame);
         card.appendChild(titleEl);
         card.appendChild(stageEl);
         card.appendChild(actionsDiv);
-        card.appendChild(potColorRow);
         potsGrid.appendChild(card);
       });
     }
   }
 
   function renderHabitsSection() {
-    const habitColorPicker = document.getElementById("habit-color-picker");
-    renderSwatchButtons(habitColorPicker, PASTEL_COLORS, appState.selectedHabitColor, false, function (colorId) {
-      appState.selectedHabitColor = colorId;
-      saveState();
-      renderHabitsSection();
-    });
-
     const totalHabits = appState.habits.length;
     const doneHabits = appState.habits.filter(function (h) {
       return h.doneToday;
@@ -2112,7 +3024,7 @@
 
     appState.habits.forEach(function (habit) {
       const card = document.createElement("article");
-      const colorClass = " pastel-" + (habit.color || "cream");
+      const colorClass = getItemColorClass(habit.color);
       card.className = "habit-card" + colorClass + (habit.doneToday ? " is-done" : "");
 
       const topRow = document.createElement("div");
@@ -2189,26 +3101,6 @@
       topRow.appendChild(actionsDiv);
       card.appendChild(topRow);
 
-      // Quick 1-click habit color bar
-      const customizeBar = document.createElement("div");
-      customizeBar.className = "habit-customize-bar";
-
-      const colorRow = document.createElement("div");
-      colorRow.className = "inline-color-row";
-      const colorLabel = document.createElement("span");
-      colorLabel.className = "muted-text";
-      colorLabel.textContent = "Color:";
-      colorRow.appendChild(colorLabel);
-
-      const swatchWrap = document.createElement("div");
-      swatchWrap.className = "inline-color-row";
-      renderSwatchButtons(swatchWrap, PASTEL_COLORS, habit.color || "cream", true, function (newColor) {
-        setHabitColor(habit.id, newColor);
-      });
-      colorRow.appendChild(swatchWrap);
-      customizeBar.appendChild(colorRow);
-      card.appendChild(customizeBar);
-
       // Inline edit form for habit name & icon
       if (editingHabitId === habit.id) {
         const editPanel = document.createElement("form");
@@ -2237,36 +3129,22 @@
           { value: "water", label: "Water Drop" },
           { value: "read", label: "Book Stack" },
           { value: "exercise", label: "Pixel Heart" },
-          { value: "flower", label: "Flower" },
-          { value: "custom", label: "Custom Emoji" }
+          { value: "flower", label: "Flower" }
         ].forEach(function (optInfo) {
           const opt = document.createElement("option");
           opt.value = optInfo.value;
           opt.textContent = optInfo.label;
-          if (habit.icon === optInfo.value) opt.selected = true;
+          if ((habit.icon === "custom" ? "star" : habit.icon) === optInfo.value) opt.selected = true;
           iconSelect.appendChild(opt);
         });
         iconField.appendChild(iconLabel);
         iconField.appendChild(iconSelect);
 
-        const emojiField = document.createElement("div");
-        emojiField.className = "form-field form-field-compact";
-        emojiField.hidden = iconSelect.value !== "custom";
-        const emojiLabel = document.createElement("label");
-        emojiLabel.textContent = "Custom Emoji";
-        const emojiInput = document.createElement("input");
-        emojiInput.type = "text";
-        emojiInput.className = "input-emoji";
-        emojiInput.maxLength = 12;
-        emojiInput.placeholder = "🧘";
-        emojiInput.value = habit.customEmoji || "";
-        emojiField.appendChild(emojiLabel);
-        emojiField.appendChild(emojiInput);
-
-        iconSelect.addEventListener("change", function () {
-          const isCustom = iconSelect.value === "custom";
-          emojiField.hidden = !isCustom;
-          if (isCustom) emojiInput.focus();
+        let editedColor = habit.color || "theme";
+        const colorField = createInlineColorField(editedColor, function (newColor) {
+          editedColor = newColor;
+          card.className =
+            "habit-card" + getItemColorClass(editedColor) + (habit.doneToday ? " is-done" : "");
         });
 
         const saveBtn = document.createElement("button");
@@ -2276,7 +3154,7 @@
 
         editPanel.appendChild(nameField);
         editPanel.appendChild(iconField);
-        editPanel.appendChild(emojiField);
+        editPanel.appendChild(colorField);
         editPanel.appendChild(saveBtn);
 
         editPanel.addEventListener("submit", function (event) {
@@ -2286,14 +3164,7 @@
             nameInput.focus();
             return;
           }
-          const chosenIcon = iconSelect.value;
-          const chosenEmoji = emojiInput.value.trim();
-          if (chosenIcon === "custom" && !chosenEmoji) {
-            showMessage("Please enter a custom emoji before saving this habit.", true);
-            emojiInput.focus();
-            return;
-          }
-          updateHabitDetails(habit.id, newName, chosenIcon, chosenEmoji);
+          updateHabitDetails(habit.id, newName, iconSelect.value, editedColor);
         });
 
         card.appendChild(editPanel);
@@ -2304,13 +3175,6 @@
   }
 
   function renderJournalSection() {
-    const journalColorPicker = document.getElementById("journal-color-picker");
-    renderSwatchButtons(journalColorPicker, PASTEL_COLORS, appState.selectedJournalColor, false, function (colorId) {
-      appState.selectedJournalColor = colorId;
-      saveState();
-      renderJournalSection();
-    });
-
     const entries = Array.isArray(appState.journalEntries) ? appState.journalEntries : [];
     const summaryStat = document.getElementById("journal-summary-stat");
     const countLabel = document.getElementById("journal-count-label");
@@ -2335,14 +3199,14 @@
     }
 
     const sortedEntries = entries.slice().sort(function (a, b) {
-      const dateDiff = (b.date || "").localeCompare(a.date || "");
+      const dateDiff = compareStringsDesc(a && a.date, b && b.date);
       if (dateDiff !== 0) return dateDiff;
-      return (b.id || "").localeCompare(a.id || "");
+      return compareStringsDesc(a && a.id, b && b.id);
     });
 
     sortedEntries.forEach(function (entry) {
       const card = document.createElement("article");
-      const colorClass = " pastel-" + (entry.color || "cream");
+      const colorClass = getItemColorClass(entry.color);
       card.className = "journal-entry-card" + colorClass;
 
       const header = document.createElement("div");
@@ -2394,25 +3258,6 @@
       bodyEl.className = "journal-entry-body";
       bodyEl.textContent = entry.body;
       card.appendChild(bodyEl);
-
-      // 1-click color customization bar
-      const customizeBar = document.createElement("div");
-      customizeBar.className = "task-customize-bar";
-      const colorRow = document.createElement("div");
-      colorRow.className = "inline-color-row";
-      const colorLabel = document.createElement("span");
-      colorLabel.className = "muted-text";
-      colorLabel.textContent = "Color:";
-      colorRow.appendChild(colorLabel);
-
-      const swatchWrap = document.createElement("div");
-      swatchWrap.className = "inline-color-row";
-      renderSwatchButtons(swatchWrap, PASTEL_COLORS, entry.color || "cream", true, function (newColor) {
-        setJournalColor(entry.id, newColor);
-      });
-      colorRow.appendChild(swatchWrap);
-      customizeBar.appendChild(colorRow);
-      card.appendChild(customizeBar);
 
       // Inline edit form
       if (editingJournalId === entry.id) {
@@ -2483,6 +3328,12 @@
           if (isCustom) emojiInput.focus();
         });
 
+        let editedColor = entry.color || "theme";
+        const colorField = createInlineColorField(editedColor, function (newColor) {
+          editedColor = newColor;
+          card.className = "journal-entry-card" + getItemColorClass(editedColor);
+        });
+
         const bodyField = document.createElement("div");
         bodyField.className = "form-field journal-body-field";
         const bodyLbl = document.createElement("label");
@@ -2504,6 +3355,7 @@
         editPanel.appendChild(dateField);
         editPanel.appendChild(moodField);
         editPanel.appendChild(emojiField);
+        editPanel.appendChild(colorField);
         editPanel.appendChild(bodyField);
         editPanel.appendChild(saveBtn);
 
@@ -2529,7 +3381,8 @@
             titleInput.value.trim(),
             dateInput.value || getTodayString(),
             chosenMood,
-            newBody
+            newBody,
+            editedColor
           );
         });
 
@@ -2540,13 +3393,706 @@
     });
   }
 
+  function formatCurrency(amount, currencyOverride) {
+    const symbol = currencyOverride || appState.expenseCurrency || "$";
+    const num = Number(amount) || 0;
+    const isYen = symbol === "¥";
+    const formatted = isYen
+      ? Math.round(num).toLocaleString("en-US")
+      : num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return symbol + formatted;
+  }
+
+  function getExpenseCategoryEmoji(categoryId) {
+    const match = EXPENSE_CATEGORIES.find(function (c) {
+      return c.id === categoryId;
+    });
+    return match ? match.emoji : "📦";
+  }
+
+  function formatMonthLabel(monthKey) {
+    if (!monthKey || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey)) {
+      return "This Month";
+    }
+    const parts = monthKey.split("-");
+    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+    return dt.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  }
+
+  function getMonthlyBudgetForMonth(monthKey) {
+    const key = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey || "")
+      ? monthKey
+      : getTodayString().slice(0, 7);
+    const budgets =
+      appState.monthlyBudgets && typeof appState.monthlyBudgets === "object"
+        ? appState.monthlyBudgets
+        : {};
+    if (Object.prototype.hasOwnProperty.call(budgets, key)) {
+      return Math.max(0, Number(budgets[key]) || 0);
+    }
+    if (key === getTodayString().slice(0, 7)) {
+      return Math.max(0, Number(appState.monthlyBudget) || 0);
+    }
+    return 0;
+  }
+
+  function getMonthlyExtraForMonth(monthKey) {
+    const key = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey || "")
+      ? monthKey
+      : getTodayString().slice(0, 7);
+    const extras =
+      appState.monthlyExtras && typeof appState.monthlyExtras === "object"
+        ? appState.monthlyExtras
+        : {};
+    if (Object.prototype.hasOwnProperty.call(extras, key)) {
+      return Math.max(0, Number(extras[key]) || 0);
+    }
+    return 0;
+  }
+
+  function getExpenseTotals(targetMonthKey) {
+    const today = getTodayString();
+    const currentMonthPrefix = today.slice(0, 7);
+    const activeMonthKey = /^\d{4}-(0[1-9]|1[0-2])$/.test(targetMonthKey || "")
+      ? targetMonthKey
+      : currentMonthPrefix;
+    const expenses = Array.isArray(appState.expenses) ? appState.expenses : [];
+
+    let todayTotal = 0;
+    let monthTotal = 0;
+    const categoryTotals = {};
+
+    expenses.forEach(function (exp) {
+      if (!exp || typeof exp !== "object") return;
+      const amt = Number(exp.amount) || 0;
+      const expDate = typeof exp.date === "string" ? exp.date : "";
+      if (expDate === today) {
+        todayTotal += amt;
+      }
+      if (expDate && expDate.slice(0, 7) === activeMonthKey) {
+        monthTotal += amt;
+        const cat = typeof exp.category === "string" && exp.category ? exp.category : "Other";
+        categoryTotals[cat] = (categoryTotals[cat] || 0) + amt;
+      }
+    });
+
+    const savingsHistory =
+      appState.savingsGoal && Array.isArray(appState.savingsGoal.history)
+        ? appState.savingsGoal.history
+        : [];
+    let rawMonthSaved = 0;
+    savingsHistory.forEach(function (entry) {
+      if (entry && typeof entry.date === "string" && entry.date.slice(0, 7) === activeMonthKey) {
+        rawMonthSaved += Number(entry.amount) || 0;
+      }
+    });
+    const monthSaved = Math.max(0, Math.round(rawMonthSaved * 100) / 100);
+    const monthUsed = Math.round((monthTotal + monthSaved) * 100) / 100;
+
+    const baseBudget = getMonthlyBudgetForMonth(activeMonthKey);
+    const extraBudget = getMonthlyExtraForMonth(activeMonthKey);
+    const budget = baseBudget + extraBudget;
+    const remaining = Math.round((budget - monthUsed) * 100) / 100;
+    const isOverBudget = budget > 0 && monthUsed > budget;
+    const budgetPercent = budget > 0 ? Math.round((monthUsed / budget) * 100) : 0;
+
+    return {
+      monthKey: activeMonthKey,
+      todayTotal: todayTotal,
+      monthTotal: monthTotal,
+      monthSaved: monthSaved,
+      monthUsed: monthUsed,
+      baseBudget: baseBudget,
+      extraBudget: extraBudget,
+      budget: budget,
+      remaining: remaining,
+      isOverBudget: isOverBudget,
+      budgetPercent: budgetPercent,
+      categoryTotals: categoryTotals
+    };
+  }
+
+  function formatWholeCurrency(amount) {
+    const symbol = appState.expenseCurrency || "$";
+    const num = Math.round(Number(amount) || 0);
+    return symbol + num.toLocaleString("en-US");
+  }
+
+  function renderSavingsGoalCard() {
+    const goal = appState.savingsGoal || {
+      name: "Savings Goal",
+      target: 500,
+      current: 0,
+      history: []
+    };
+
+    const subtitleEl = document.getElementById("savings-goal-subtitle");
+    const editBtn = document.getElementById("savings-edit-goal-btn");
+    const editForm = document.getElementById("savings-goal-form");
+    const nameInput = document.getElementById("savings-goal-name-input");
+    const targetInput = document.getElementById("savings-goal-target-input");
+    const jarArtEl = document.getElementById("savings-jar-art");
+    const currentEl = document.getElementById("savings-current-total");
+    const targetCaptionEl = document.getElementById("savings-target-caption");
+    const seedRateHintEl = document.getElementById("savings-seed-rate-hint");
+    const leftBadgeEl = document.getElementById("savings-left-badge");
+    const trackEl = document.getElementById("savings-progress-track");
+    const fillEl = document.getElementById("savings-progress-fill");
+    const historyListEl = document.getElementById("savings-history-list");
+
+    const target = Number(goal.target) > 0 ? Number(goal.target) : 500;
+    const current = Math.max(0, Number(goal.current) || 0);
+    const pct = Math.round((current / target) * 100);
+    const remaining = Math.max(0, target - current);
+    const isReached = current >= target;
+
+    if (subtitleEl) {
+      subtitleEl.textContent = goal.name || "Savings Goal";
+    }
+    if (editBtn) {
+      editBtn.textContent = editingSavingsGoal ? "Close" : "Edit Goal";
+    }
+    if (editForm) {
+      editForm.hidden = !editingSavingsGoal;
+    }
+    if (nameInput && document.activeElement !== nameInput) {
+      nameInput.value = goal.name || "";
+    }
+    if (targetInput && document.activeElement !== targetInput) {
+      targetInput.value = String(target);
+    }
+
+    if (jarArtEl) {
+      const visualFill = current <= 0 ? 0 : Math.max(6, Math.min(100, pct));
+      jarArtEl.innerHTML = getSavingsJarSvg(visualFill, isReached, 68);
+    }
+
+    if (currentEl) {
+      currentEl.textContent = formatCurrency(current);
+    }
+    if (targetCaptionEl) {
+      targetCaptionEl.textContent = "of " + formatCurrency(target) + " goal · " + pct + "%";
+    }
+    if (seedRateHintEl) {
+      const mod = current % SAVINGS_SEED_STEP;
+      const toNextSeed = mod === 0 ? SAVINGS_SEED_STEP : SAVINGS_SEED_STEP - mod;
+      const formattedRem = Number.isInteger(toNextSeed)
+        ? formatWholeCurrency(toNextSeed)
+        : formatCurrency(toNextSeed);
+      seedRateHintEl.textContent =
+        "+1 seed every " +
+        formatWholeCurrency(SAVINGS_SEED_STEP) +
+        " (+1 min · " +
+        formattedRem +
+        " to bonus)";
+    }
+    if (leftBadgeEl) {
+      leftBadgeEl.textContent = isReached ? "Goal Reached!" : formatCurrency(remaining) + " to go";
+      leftBadgeEl.classList.toggle("is-reached", isReached);
+    }
+    if (trackEl) {
+      trackEl.setAttribute("aria-valuenow", String(Math.min(100, pct)));
+    }
+    if (fillEl) {
+      fillEl.style.width = Math.min(100, pct) + "%";
+    }
+
+    if (historyListEl) {
+      historyListEl.innerHTML = "";
+      const history = Array.isArray(goal.history) ? goal.history : [];
+      history.slice(0, 4).forEach(function (entry) {
+        const li = document.createElement("li");
+        li.className = "savings-history-item";
+
+        const leftSpan = document.createElement("span");
+        const noteText = entry.note || (entry.amount >= 0 ? "Added savings" : "Used savings");
+        leftSpan.textContent = noteText + " ";
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "savings-history-meta";
+        dateSpan.textContent = "· " + formatShortDate(entry.date);
+        leftSpan.appendChild(dateSpan);
+
+        const rightSpan = document.createElement("span");
+        rightSpan.className = "savings-history-right";
+
+        const amtSpan = document.createElement("span");
+        const isNegative = Number(entry.amount) < 0;
+        amtSpan.className = (isNegative ? "savings-amount-neg" : "savings-amount-pos") + " tabular-num";
+        amtSpan.textContent =
+          (isNegative ? "-" : "+") + formatCurrency(Math.abs(Number(entry.amount) || 0));
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn btn-outline btn-tiny-icon";
+        removeBtn.setAttribute("aria-label", "Remove savings entry");
+        removeBtn.textContent = "×";
+        removeBtn.addEventListener("click", function () {
+          deleteSavingsEntry(entry.id);
+        });
+
+        rightSpan.appendChild(amtSpan);
+        rightSpan.appendChild(removeBtn);
+
+        li.appendChild(leftSpan);
+        li.appendChild(rightSpan);
+        historyListEl.appendChild(li);
+      });
+    }
+  }
+
+  function renderExpensesSection() {
+    renderSavingsGoalCard();
+
+    const currentMonthPrefix = getTodayString().slice(0, 7);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(selectedBudgetMonth || "")) {
+      selectedBudgetMonth = currentMonthPrefix;
+    }
+
+    const currencySelect = document.getElementById("expense-currency-select");
+    if (currencySelect) {
+      currencySelect.value = appState.expenseCurrency || "$";
+    }
+
+    const budgetMonthInput = document.getElementById("expense-budget-month");
+    if (budgetMonthInput && document.activeElement !== budgetMonthInput) {
+      budgetMonthInput.value = selectedBudgetMonth;
+    }
+
+    const totals = getExpenseTotals(selectedBudgetMonth);
+    const monthLabel = formatMonthLabel(totals.monthKey);
+
+    const budgetInput = document.getElementById("expense-budget-input");
+    if (budgetInput && document.activeElement !== budgetInput) {
+      budgetInput.value = totals.baseBudget > 0 ? String(totals.baseBudget) : "";
+    }
+
+    const budgetClearBtn = document.getElementById("expense-budget-clear-btn");
+    if (budgetClearBtn) {
+      budgetClearBtn.disabled = totals.baseBudget <= 0;
+    }
+
+    const extraLabelEl = document.getElementById("expense-extra-label");
+    const extraBadgeEl = document.getElementById("expense-extra-amount-badge");
+    const extraClearBtn = document.getElementById("expense-extra-clear-btn");
+    if (extraLabelEl) {
+      extraLabelEl.textContent = "Extra for " + monthLabel + ":";
+    }
+    if (extraBadgeEl) {
+      extraBadgeEl.textContent = "+" + formatCurrency(totals.extraBudget);
+    }
+    if (extraClearBtn) {
+      extraClearBtn.hidden = totals.extraBudget <= 0;
+    }
+
+    const todayEl = document.getElementById("expense-today-total");
+    const monthLabelEl = document.getElementById("expense-month-label");
+    const monthEl = document.getElementById("expense-month-total");
+    const remainingEl = document.getElementById("expense-remaining-total");
+    const remainingLabelEl = document.getElementById("expense-remaining-label");
+    const remainingBox = document.getElementById("expense-remaining-box");
+    const budgetCaptionEl = document.getElementById("expense-budget-caption");
+    const budgetTrackEl = document.getElementById("expense-budget-track");
+    const budgetFillEl = document.getElementById("expense-budget-fill");
+
+    if (todayEl) todayEl.textContent = formatCurrency(totals.todayTotal);
+    if (monthLabelEl) {
+      monthLabelEl.textContent =
+        totals.monthKey === currentMonthPrefix ? "This Month (" + monthLabel + ")" : monthLabel;
+    }
+    if (monthEl) monthEl.textContent = formatCurrency(totals.monthTotal);
+
+    if (remainingEl && remainingLabelEl && remainingBox) {
+      if (totals.budget <= 0) {
+        remainingLabelEl.textContent = "Budget";
+        remainingEl.textContent = "Off";
+        remainingBox.classList.remove("is-over");
+      } else if (totals.isOverBudget) {
+        remainingLabelEl.textContent = "Over";
+        remainingEl.textContent = "-" + formatCurrency(Math.abs(totals.remaining));
+        remainingBox.classList.add("is-over");
+      } else {
+        remainingLabelEl.textContent = "Left";
+        remainingEl.textContent = formatCurrency(totals.remaining);
+        remainingBox.classList.remove("is-over");
+      }
+    }
+
+    if (budgetCaptionEl) {
+      if (totals.budget <= 0) {
+        budgetCaptionEl.textContent =
+          "Optional: set a monthly budget for " + monthLabel + " (currently off)";
+      } else {
+        const savedNote =
+          totals.monthSaved > 0 ? " · incl. " + formatCurrency(totals.monthSaved) + " saved" : "";
+        if (totals.extraBudget > 0) {
+          budgetCaptionEl.textContent =
+            totals.budgetPercent +
+            "% of " +
+            formatCurrency(totals.budget) +
+            " used (" +
+            formatCurrency(totals.baseBudget) +
+            " + " +
+            formatCurrency(totals.extraBudget) +
+            " extra" +
+            savedNote +
+            " · " +
+            monthLabel +
+            ")";
+        } else {
+          budgetCaptionEl.textContent =
+            totals.budgetPercent +
+            "% of " +
+            formatCurrency(totals.budget) +
+            " monthly budget used (" +
+            monthLabel +
+            savedNote +
+            ")";
+        }
+      }
+    }
+
+    if (budgetTrackEl) {
+      budgetTrackEl.setAttribute("aria-valuenow", String(Math.min(100, totals.budgetPercent)));
+    }
+    if (budgetFillEl) {
+      budgetFillEl.style.width = (totals.budget > 0 ? Math.min(100, totals.budgetPercent) : 0) + "%";
+      budgetFillEl.classList.toggle("progress-fill-over", totals.isOverBudget);
+    }
+
+    // Category breakdown chips for selected month
+    const breakdownEl = document.getElementById("expense-category-breakdown");
+    if (breakdownEl) {
+      breakdownEl.innerHTML = "";
+      const activeCats = Object.keys(totals.categoryTotals).sort(function (a, b) {
+        return totals.categoryTotals[b] - totals.categoryTotals[a];
+      });
+      if (activeCats.length === 0) {
+        const hint = document.createElement("span");
+        hint.className = "muted-text";
+        hint.textContent =
+          "Category totals for " + monthLabel + " will appear here as you log expenses.";
+        breakdownEl.appendChild(hint);
+      } else {
+        activeCats.forEach(function (cat) {
+          const chip = document.createElement("span");
+          chip.className = "expense-breakdown-chip";
+          chip.textContent =
+            getExpenseCategoryEmoji(cat) + " " + cat + ": " + formatCurrency(totals.categoryTotals[cat]);
+          breakdownEl.appendChild(chip);
+        });
+      }
+    }
+
+    // Filter controls state
+    const filterBtns = document.querySelectorAll("[data-expense-filter]");
+    filterBtns.forEach(function (btn) {
+      const isActive = btn.getAttribute("data-expense-filter") === (appState.expenseFilter || "all");
+      btn.classList.toggle("active", isActive);
+    });
+
+    const catFilterSelect = document.getElementById("expense-category-filter");
+    if (catFilterSelect) {
+      catFilterSelect.value = appState.expenseCategoryFilter || "all";
+    }
+
+    const today = getTodayString();
+    const monthPrefix = today.slice(0, 7);
+    const expenses = Array.isArray(appState.expenses) ? appState.expenses : [];
+    const timeFilter = appState.expenseFilter || "all";
+    const catFilter = appState.expenseCategoryFilter || "all";
+
+    const filteredExpenses = expenses
+      .filter(function (exp) {
+        if (!exp || typeof exp !== "object") return false;
+        const expDate = typeof exp.date === "string" ? exp.date : "";
+        if (timeFilter === "today" && expDate !== today) return false;
+        if (timeFilter === "month" && (!expDate || expDate.slice(0, 7) !== monthPrefix)) return false;
+        if (catFilter !== "all" && exp.category !== catFilter) return false;
+        return true;
+      })
+      .sort(function (a, b) {
+        const dateDiff = compareStringsDesc(a && a.date, b && b.date);
+        if (dateDiff !== 0) return dateDiff;
+        return compareStringsDesc(a && a.id, b && b.id);
+      });
+
+    // Group expenses by day
+    const dayGroupsMap = {};
+    filteredExpenses.forEach(function (exp) {
+      const dayKey = typeof exp.date === "string" && exp.date ? exp.date : today;
+      if (!dayGroupsMap[dayKey]) {
+        dayGroupsMap[dayKey] = {
+          date: dayKey,
+          total: 0,
+          items: []
+        };
+      }
+      dayGroupsMap[dayKey].items.push(exp);
+      dayGroupsMap[dayKey].total += Number(exp.amount) || 0;
+    });
+
+    const dayGroups = Object.keys(dayGroupsMap)
+      .sort(function (a, b) {
+        return compareStringsDesc(a, b);
+      })
+      .map(function (key) {
+        return dayGroupsMap[key];
+      });
+
+    const filteredSum = filteredExpenses.reduce(function (sum, exp) {
+      return sum + (Number(exp.amount) || 0);
+    }, 0);
+
+    const countLabel = document.getElementById("expense-count-label");
+    if (countLabel) {
+      countLabel.textContent =
+        dayGroups.length +
+        (dayGroups.length === 1 ? " day" : " days") +
+        " · " +
+        filteredExpenses.length +
+        (filteredExpenses.length === 1 ? " item" : " items") +
+        " · " +
+        formatCurrency(filteredSum);
+    }
+
+    const listEl = document.getElementById("expense-list");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+
+    if (dayGroups.length === 0) {
+      const emptyBox = document.createElement("div");
+      emptyBox.className = "empty-state";
+      emptyBox.textContent = "No expenses match this view yet. Log an everyday expense above!";
+      listEl.appendChild(emptyBox);
+      return;
+    }
+
+    dayGroups.forEach(function (group) {
+      const isCollapsed = Boolean(collapsedExpenseDays[group.date]);
+      const dayCard = document.createElement("section");
+      dayCard.className = "expense-day-card" + (isCollapsed ? " is-collapsed" : "");
+
+      const headerBtn = document.createElement("button");
+      headerBtn.type = "button";
+      headerBtn.className = "expense-day-header";
+      headerBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+      headerBtn.addEventListener("click", function () {
+        collapsedExpenseDays[group.date] = !collapsedExpenseDays[group.date];
+        renderExpensesSection();
+      });
+
+      const headerLeft = document.createElement("div");
+      headerLeft.className = "expense-day-header-left";
+
+      const dayTitle = document.createElement("span");
+      dayTitle.className = "expense-day-title";
+      dayTitle.textContent = formatExpenseDayHeading(group.date);
+
+      const dayCount = document.createElement("span");
+      dayCount.className = "expense-day-count";
+      dayCount.textContent =
+        "(" + group.items.length + (group.items.length === 1 ? " item)" : " items)");
+
+      headerLeft.appendChild(dayTitle);
+      headerLeft.appendChild(dayCount);
+
+      const headerRight = document.createElement("div");
+      headerRight.className = "expense-day-header-right";
+
+      const dayTotalBadge = document.createElement("span");
+      dayTotalBadge.className = "expense-day-total-badge tabular-num";
+      dayTotalBadge.textContent = formatCurrency(group.total) + " spent";
+
+      const chevron = document.createElement("span");
+      chevron.className = "expense-day-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.textContent = isCollapsed ? "▸" : "▾";
+
+      headerRight.appendChild(dayTotalBadge);
+      headerRight.appendChild(chevron);
+
+      headerBtn.appendChild(headerLeft);
+      headerBtn.appendChild(headerRight);
+      dayCard.appendChild(headerBtn);
+
+      const itemsUl = document.createElement("ul");
+      itemsUl.className = "expense-day-items";
+      itemsUl.hidden = isCollapsed;
+
+      group.items.forEach(function (exp) {
+        const li = document.createElement("li");
+        li.className = "expense-compact-row";
+
+        const mainRow = document.createElement("div");
+        mainRow.className = "expense-compact-main-row";
+
+        const leftDiv = document.createElement("div");
+        leftDiv.className = "expense-compact-left";
+
+        const emojiSpan = document.createElement("span");
+        emojiSpan.className = "expense-compact-emoji";
+        emojiSpan.setAttribute("aria-hidden", "true");
+        emojiSpan.textContent = getExpenseCategoryEmoji(exp.category);
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "expense-compact-title";
+        titleSpan.textContent = exp.title;
+
+        const catSpan = document.createElement("span");
+        catSpan.className = "expense-compact-cat";
+        catSpan.textContent = "· " + (exp.category || "Other");
+
+        leftDiv.appendChild(emojiSpan);
+        leftDiv.appendChild(titleSpan);
+        leftDiv.appendChild(catSpan);
+
+        const rightDiv = document.createElement("div");
+        rightDiv.className = "expense-compact-right";
+
+        const amountSpan = document.createElement("span");
+        amountSpan.className = "expense-amount-text tabular-num";
+        amountSpan.textContent = formatCurrency(exp.amount);
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn btn-outline expense-compact-btn";
+        editBtn.textContent = editingExpenseId === exp.id ? "Close" : "Edit";
+        editBtn.addEventListener("click", function () {
+          editingExpenseId = editingExpenseId === exp.id ? null : exp.id;
+          renderExpensesSection();
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn btn-danger expense-compact-btn";
+        deleteBtn.setAttribute("aria-label", "Delete " + exp.title);
+        deleteBtn.textContent = "×";
+        deleteBtn.addEventListener("click", function () {
+          deleteExpense(exp.id);
+        });
+
+        rightDiv.appendChild(amountSpan);
+        rightDiv.appendChild(editBtn);
+        rightDiv.appendChild(deleteBtn);
+
+        mainRow.appendChild(leftDiv);
+        mainRow.appendChild(rightDiv);
+        li.appendChild(mainRow);
+
+        // Compact inline edit panel
+        if (editingExpenseId === exp.id) {
+          const editPanel = document.createElement("form");
+          editPanel.className = "inline-edit-panel";
+
+          const titleField = document.createElement("div");
+          titleField.className = "form-field form-field-grow";
+          const titleLbl = document.createElement("label");
+          titleLbl.textContent = "Item";
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.maxLength = 80;
+          titleInput.value = exp.title;
+          titleInput.required = true;
+          titleField.appendChild(titleLbl);
+          titleField.appendChild(titleInput);
+
+          const amountField = document.createElement("div");
+          amountField.className = "form-field form-field-compact";
+          const amountLbl = document.createElement("label");
+          amountLbl.textContent = "Amount";
+          const amountInput = document.createElement("input");
+          amountInput.type = "number";
+          amountInput.className = "input-amount";
+          amountInput.min = "0.01";
+          amountInput.step = "0.01";
+          amountInput.value = String(exp.amount);
+          amountInput.required = true;
+          amountField.appendChild(amountLbl);
+          amountField.appendChild(amountInput);
+
+          const catField = document.createElement("div");
+          catField.className = "form-field";
+          const catLbl = document.createElement("label");
+          catLbl.textContent = "Category";
+          const catSelect = document.createElement("select");
+          EXPENSE_CATEGORIES.forEach(function (c) {
+            const opt = document.createElement("option");
+            opt.value = c.id;
+            opt.textContent = c.emoji + " " + c.id;
+            if (exp.category === c.id) opt.selected = true;
+            catSelect.appendChild(opt);
+          });
+          catField.appendChild(catLbl);
+          catField.appendChild(catSelect);
+
+          const dateField = document.createElement("div");
+          dateField.className = "form-field";
+          const dateLbl = document.createElement("label");
+          dateLbl.textContent = "Date";
+          const dateInput = document.createElement("input");
+          dateInput.type = "date";
+          dateInput.value = exp.date || getTodayString();
+          dateField.appendChild(dateLbl);
+          dateField.appendChild(dateInput);
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "submit";
+          saveBtn.className = "btn btn-small btn-primary";
+          saveBtn.textContent = "Save";
+
+          editPanel.appendChild(titleField);
+          editPanel.appendChild(amountField);
+          editPanel.appendChild(catField);
+          editPanel.appendChild(dateField);
+          editPanel.appendChild(saveBtn);
+
+          editPanel.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const newTitle = titleInput.value.trim();
+            const newAmount = parseFloat(amountInput.value);
+            if (!newTitle) {
+              titleInput.focus();
+              return;
+            }
+            if (!Number.isFinite(newAmount) || newAmount <= 0 || newAmount > 1000000000) {
+              amountInput.focus();
+              return;
+            }
+            updateExpenseDetails(
+              exp.id,
+              newTitle,
+              newAmount,
+              catSelect.value,
+              dateInput.value || getTodayString()
+            );
+          });
+
+          li.appendChild(editPanel);
+        }
+
+        itemsUl.appendChild(li);
+      });
+
+      dayCard.appendChild(itemsUl);
+      listEl.appendChild(dayCard);
+    });
+  }
+
   function renderAll() {
+    applyPageTheme();
     renderHeader();
     renderHomeSection();
     renderPlannerSection();
     renderGardenSection();
     renderHabitsSection();
     renderJournalSection();
+    renderExpensesSection();
+    renderAuthUi();
+    renderProfileUi();
+    const bookModal = document.getElementById("collection-book-modal");
+    if (bookModal && !bookModal.hidden) {
+      renderCollectionBookModal();
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -2554,48 +4100,48 @@
   // --------------------------------------------------------------------------
   function addTask(title, category, dueDate, color, customEmoji) {
     const newTask = {
-      id: "task-" + Date.now(),
-      title: title,
-      category: category,
-      dueDate: dueDate,
-      color: color || "cream",
-      customEmoji: customEmoji || "",
+      id: makeUniqueId("task"),
+      title: String(title || "").trim().slice(0, 120),
+      category: String(category || "Study").slice(0, 32),
+      dueDate: sanitizeIsoDate(dueDate, getTodayString()),
+      color: color || "theme",
+      customEmoji: String(customEmoji || "").slice(0, 16),
       completed: false,
       rewarded: false
     };
 
+    if (!Array.isArray(appState.tasks)) {
+      appState.tasks = [];
+    }
     appState.tasks.unshift(newTask);
+    if (appState.tasks.length > 300) {
+      appState.tasks = appState.tasks.slice(0, 300);
+    }
+    if (appState.taskFilter === "completed") {
+      appState.taskFilter = "all";
+    }
     saveState();
     renderAll();
-    showMessage('Added task "' + title + '".', false);
+    showMessage('Added task "' + newTask.title + '".', false);
+    return true;
   }
 
-  function setTaskColor(taskId, colorId) {
+  function updateTaskDetails(taskId, title, category, dueDate, customEmoji, color) {
     const task = appState.tasks.find(function (t) {
       return t.id === taskId;
     });
     if (!task) return;
 
-    task.color = colorId;
-    saveState();
-    renderAll();
-  }
-
-  function updateTaskDetails(taskId, title, category, dueDate, customEmoji) {
-    const task = appState.tasks.find(function (t) {
-      return t.id === taskId;
-    });
-    if (!task) return;
-
-    task.title = title;
-    task.category = category;
-    task.dueDate = dueDate;
-    task.customEmoji = customEmoji || "";
+    task.title = String(title || "").trim().slice(0, 120) || task.title;
+    task.category = String(category || "Personal").slice(0, 32);
+    task.dueDate = sanitizeIsoDate(dueDate, getTodayString());
+    task.customEmoji = String(customEmoji || "").slice(0, 16);
+    task.color = color || "theme";
     editingTaskId = null;
 
     saveState();
     renderAll();
-    showMessage('Updated task "' + title + '".', false);
+    showMessage('Updated task "' + task.title + '".', false);
   }
 
   function toggleTaskComplete(taskId) {
@@ -2607,9 +4153,12 @@
     task.completed = !task.completed;
 
     // Award 5 seeds only the very first time this task is completed
-    if (task.completed && !task.rewarded) {
+    const isFirstTimeComplete = task.completed && !task.rewarded;
+    if (isFirstTimeComplete) {
       task.rewarded = true;
-      appState.seeds += TASK_REWARD_SEEDS;
+      appState.seeds = Math.min(1000000, Math.max(0, (Number(appState.seeds) || 0) + TASK_REWARD_SEEDS));
+      if (!appState.stats) appState.stats = { seedsPlanted: 0, flowersBloomed: 0, plantsWatered: 0, tasksCompleted: 0, flowerCounts: {} };
+      appState.stats.tasksCompleted = Math.min(1000000, (Number(appState.stats.tasksCompleted) || 0) + 1);
       showMessage(
         'Completed "' + task.title + '"! Earned +' + TASK_REWARD_SEEDS + " seeds.",
         false
@@ -2624,6 +4173,9 @@
 
     saveState();
     renderAll();
+    if (isFirstTimeComplete) {
+      announceNewAchievements();
+    }
   }
 
   function deleteTask(taskId) {
@@ -2633,6 +4185,9 @@
     if (index === -1) return;
 
     const removed = appState.tasks.splice(index, 1)[0];
+    if (editingTaskId === taskId) {
+      editingTaskId = null;
+    }
     saveState();
     renderAll();
     showMessage('Deleted task "' + removed.title + '".', false);
@@ -2647,8 +4202,9 @@
         return f.id === appState.selectedFlowerId;
       }) || FLOWER_CATALOG[0];
 
-    if (appState.seeds < flower.cost) {
-      const needed = flower.cost - appState.seeds;
+    const currentSeeds = Math.max(0, Number(appState.seeds) || 0);
+    if (currentSeeds < flower.cost) {
+      const needed = flower.cost - currentSeeds;
       showMessage(
         "Need " + needed + " more seed(s) to plant " + flower.name + ". Complete tasks in Planner!",
         true
@@ -2656,20 +4212,26 @@
       return;
     }
 
-    appState.seeds -= flower.cost;
+    appState.seeds = currentSeeds - flower.cost;
     pot.flowerId = flower.id;
     pot.stage = 1; // Sprout
+    pot.savedToBook = false;
+
+    if (!appState.stats) appState.stats = { seedsPlanted: 0, flowersBloomed: 0, plantsWatered: 0, tasksCompleted: 0, flowerCounts: {} };
+    appState.stats.seedsPlanted = Math.min(1000000, (Number(appState.stats.seedsPlanted) || 0) + 1);
 
     saveState();
     renderAll();
     showMessage("Planted " + flower.name + " in Pot #" + (potIndex + 1) + "! (-" + flower.cost + " seeds)", false);
+    announceNewAchievements();
   }
 
   function waterPot(potIndex) {
     const pot = appState.gardenPots[potIndex];
     if (!pot || !pot.flowerId || pot.stage >= 3) return;
 
-    if (appState.seeds < WATER_COST_SEEDS) {
+    const currentSeeds = Math.max(0, Number(appState.seeds) || 0);
+    if (currentSeeds < WATER_COST_SEEDS) {
       showMessage(
         "You need " + WATER_COST_SEEDS + " seeds to water a plant. Complete a task to earn +5 seeds!",
         true
@@ -2682,14 +4244,31 @@
         return f.id === pot.flowerId;
       }) || FLOWER_CATALOG[0];
 
-    appState.seeds -= WATER_COST_SEEDS;
+    appState.seeds = currentSeeds - WATER_COST_SEEDS;
     pot.stage += 1;
+
+    if (!appState.stats) appState.stats = { seedsPlanted: 0, flowersBloomed: 0, plantsWatered: 0, tasksCompleted: 0, flowerCounts: {} };
+    appState.stats.plantsWatered = Math.min(1000000, (Number(appState.stats.plantsWatered) || 0) + 1);
+    if (pot.stage === 3) {
+      appState.stats.flowersBloomed = Math.min(1000000, (Number(appState.stats.flowersBloomed) || 0) + 1);
+      if (!appState.stats.flowerCounts || typeof appState.stats.flowerCounts !== "object") {
+        appState.stats.flowerCounts = {};
+      }
+      appState.stats.flowerCounts[pot.flowerId] = Math.min(
+        1000000,
+        (Number(appState.stats.flowerCounts[pot.flowerId]) || 0) + 1
+      );
+    }
 
     saveState();
     renderAll();
 
     if (pot.stage === 3) {
-      showMessage(flower.name + " reached Full Bloom in Pot #" + (potIndex + 1) + "!", false);
+      showMessage(
+        flower.name + " reached Full Bloom in Pot #" + (potIndex + 1) + "! Add it to your Collection Book.",
+        false
+      );
+      announceNewAchievements();
     } else {
       showMessage("Watered " + flower.name + "! It grew to Stage " + pot.stage + "/3.", false);
     }
@@ -2701,6 +4280,7 @@
 
     pot.flowerId = null;
     pot.stage = 0;
+    pot.savedToBook = false;
 
     saveState();
     renderAll();
@@ -2716,15 +4296,61 @@
     renderGardenSection();
   }
 
+  function buyNewPot(potStyleId, potColorId) {
+    const potItem =
+      POT_SHOP_CATALOG.find(function (p) {
+        return p.id === potStyleId;
+      }) || POT_SHOP_CATALOG[0];
+
+    const currentSeeds = Math.max(0, Number(appState.seeds) || 0);
+    if (currentSeeds < potItem.cost) {
+      const needed = potItem.cost - currentSeeds;
+      showMessage(
+        "Need " + needed + " more seed(s) to buy a " + potItem.name + ".",
+        true
+      );
+      return;
+    }
+
+    if (appState.gardenPots.length >= 60) {
+      showMessage("Your garden shelf is full at 60 pots!", true);
+      return;
+    }
+
+    const chosenColor = potColorId || appState.selectedPotColor || "terracotta";
+    const colorMeta = POT_COLORS.find(function (c) {
+      return c.id === chosenColor;
+    });
+    const colorLabel = colorMeta ? colorMeta.label + " " : "";
+
+    appState.seeds = currentSeeds - potItem.cost;
+    appState.gardenPots.push({
+      potIndex: appState.gardenPots.length,
+      flowerId: null,
+      stage: 0,
+      potColor: chosenColor,
+      potStyle: potItem.id
+    });
+
+    saveState();
+    renderAll();
+    triggerPetalConfetti(20);
+    showMessage(
+      "Bought a new " + colorLabel + potItem.name + " (-" + potItem.cost + " seeds)!",
+      false
+    );
+  }
+
   function toggleHabit(habitId) {
     const habit = appState.habits.find(function (h) {
       return h.id === habitId;
     });
     if (!habit) return;
 
+    const prevDays = Number(habit.totalDays) || 0;
     habit.doneToday = !habit.doneToday;
     if (habit.doneToday) {
-      habit.totalDays += 1;
+      habit.totalDays = Math.min(100000, prevDays + 1);
       const allHabitsDone =
         appState.habits.length > 0 &&
         appState.habits.every(function (h) {
@@ -2739,21 +4365,32 @@
         triggerPetalConfetti(22);
       }
     } else {
-      habit.totalDays = Math.max(0, habit.totalDays - 1);
+      habit.totalDays = Math.max(0, prevDays - 1);
       showMessage('Unchecked "' + habit.name + '".', false);
     }
 
     saveState();
     renderAll();
+    if (habit.doneToday) {
+      announceNewAchievements();
+    }
   }
 
   function addHabit(name, icon, color, customEmoji) {
+    if (!Array.isArray(appState.habits)) {
+      appState.habits = [];
+    }
+    if (appState.habits.length >= 100) {
+      showMessage("Habit limit (100) reached. Remove one before adding another.", true);
+      return false;
+    }
+    const cleanName = String(name || "").trim().slice(0, 80);
     const newHabit = {
-      id: "habit-" + Date.now(),
-      name: name,
+      id: makeUniqueId("habit"),
+      name: cleanName,
       icon: icon || "star",
-      customEmoji: customEmoji || "",
-      color: color || "cream",
+      customEmoji: String(customEmoji || "").slice(0, 16),
+      color: color || "theme",
       doneToday: false,
       totalDays: 0
     };
@@ -2761,34 +4398,25 @@
     appState.habits.push(newHabit);
     saveState();
     renderAll();
-    showMessage('Added habit "' + name + '".', false);
+    showMessage('Added habit "' + cleanName + '".', false);
+    return true;
   }
 
-  function setHabitColor(habitId, colorId) {
+  function updateHabitDetails(habitId, name, icon, color) {
     const habit = appState.habits.find(function (h) {
       return h.id === habitId;
     });
     if (!habit) return;
 
-    habit.color = colorId;
-    saveState();
-    renderHabitsSection();
-  }
-
-  function updateHabitDetails(habitId, name, icon, customEmoji) {
-    const habit = appState.habits.find(function (h) {
-      return h.id === habitId;
-    });
-    if (!habit) return;
-
-    habit.name = name;
+    habit.name = String(name || "").trim().slice(0, 80) || habit.name;
     habit.icon = icon;
-    habit.customEmoji = icon === "custom" ? customEmoji || "" : habit.customEmoji || "";
+    habit.customEmoji = "";
+    habit.color = color || "theme";
     editingHabitId = null;
 
     saveState();
-    renderHabitsSection();
-    showMessage('Updated habit "' + name + '".', false);
+    renderAll();
+    showMessage('Updated habit "' + habit.name + '".', false);
   }
 
   function deleteHabit(habitId) {
@@ -2798,6 +4426,9 @@
     if (index === -1) return;
 
     const removed = appState.habits.splice(index, 1)[0];
+    if (editingHabitId === habitId) {
+      editingHabitId = null;
+    }
     saveState();
     renderAll();
     showMessage('Removed habit "' + removed.name + '".', false);
@@ -2814,45 +4445,50 @@
   }
 
   function addJournalEntry(title, date, mood, color, body) {
+    const cleanDate = sanitizeIsoDate(date, getTodayString());
     const newEntry = {
-      id: "journal-" + Date.now(),
-      title: title || "",
-      date: date || getTodayString(),
-      mood: mood || "☀️ Sunny",
-      color: color || "butter",
-      body: body
+      id: makeUniqueId("journal"),
+      title: String(title || "").trim().slice(0, 120),
+      date: cleanDate,
+      mood: String(mood || "☀️ Sunny").slice(0, 32),
+      color: color || "theme",
+      body: String(body || "").trim().slice(0, 2000)
     };
 
     if (!Array.isArray(appState.journalEntries)) {
       appState.journalEntries = [];
     }
     appState.journalEntries.unshift(newEntry);
+    if (appState.journalEntries.length > 300) {
+      appState.journalEntries = appState.journalEntries.slice(0, 300);
+    }
+    appState.seeds = Math.min(1000000, Math.max(0, (Number(appState.seeds) || 0) + JOURNAL_REWARD_SEEDS));
     saveState();
     renderAll();
-    showMessage("Saved journal entry for " + formatShortDate(newEntry.date) + ".", false);
+    triggerPetalConfetti(22);
+    showMessage(
+      "Saved journal entry for " +
+        formatShortDate(newEntry.date) +
+        "! Earned +" +
+        JOURNAL_REWARD_SEEDS +
+        " seeds.",
+      false
+    );
+    announceNewAchievements();
+    return true;
   }
 
-  function setJournalColor(entryId, colorId) {
+  function updateJournalDetails(entryId, title, date, mood, body, color) {
     const entry = appState.journalEntries.find(function (e) {
       return e.id === entryId;
     });
     if (!entry) return;
 
-    entry.color = colorId;
-    saveState();
-    renderJournalSection();
-  }
-
-  function updateJournalDetails(entryId, title, date, mood, body) {
-    const entry = appState.journalEntries.find(function (e) {
-      return e.id === entryId;
-    });
-    if (!entry) return;
-
-    entry.title = title;
-    entry.date = date;
-    entry.mood = mood;
-    entry.body = body;
+    entry.title = String(title || "").trim().slice(0, 120);
+    entry.date = sanitizeIsoDate(date, getTodayString());
+    entry.mood = String(mood || "☀️ Sunny").slice(0, 32);
+    entry.body = String(body || "").trim().slice(0, 2000);
+    entry.color = color || "theme";
     editingJournalId = null;
 
     saveState();
@@ -2867,76 +4503,81 @@
     if (index === -1) return;
 
     appState.journalEntries.splice(index, 1);
+    if (editingJournalId === entryId) {
+      editingJournalId = null;
+    }
     saveState();
     renderAll();
     showMessage("Deleted journal entry.", false);
   }
 
   function addReminder(title, date, category, emoji, color) {
-    const isSpecial =
-      category === "Special Date" || category === "Birthday" || category === "Anniversary";
-    const newReminder = {
-      id: "rem-" + Date.now(),
-      title: title,
-      date: date || getTodayString(),
-      category: category || "Reminder",
-      emoji: emoji || "",
-      color: color || "pink",
-      isSpecial: isSpecial
-    };
-
     if (!Array.isArray(appState.reminders)) {
       appState.reminders = [];
     }
+    if (appState.reminders.length >= 300) {
+      showMessage("Reminder limit (300) reached. Remove an older date to add a new one.", true);
+      return false;
+    }
+    const cleanDate = sanitizeIsoDate(date, getTodayString());
+    const cleanTitle = String(title || "").trim().slice(0, 100);
+    const isSpecial =
+      category === "Special Date" || category === "Birthday" || category === "Anniversary";
+    const newReminder = {
+      id: makeUniqueId("rem"),
+      title: cleanTitle,
+      date: cleanDate,
+      category: String(category || "Reminder").slice(0, 32),
+      emoji: String(emoji || "").slice(0, 16),
+      color: color || "theme",
+      isSpecial: isSpecial
+    };
+
     appState.reminders.push(newReminder);
     selectedCalendarDate = newReminder.date;
     const parts = newReminder.date.split("-");
     if (parts.length === 3) {
-      calendarViewYear = Number(parts[0]);
-      calendarViewMonth = Number(parts[1]) - 1;
+      const yr = Number(parts[0]);
+      const mo = Number(parts[1]) - 1;
+      if (Number.isFinite(yr) && Number.isFinite(mo) && mo >= 0 && mo <= 11) {
+        calendarViewYear = yr;
+        calendarViewMonth = mo;
+      }
     }
 
     saveState();
     renderCalendarWidget();
     showMessage(
       (isSpecial ? 'Saved special date "' : 'Added reminder "') +
-        title +
+        cleanTitle +
         '" for ' +
         formatShortDate(newReminder.date) +
         ".",
       false
     );
+    return true;
   }
 
-  function setReminderColor(reminderId, colorId) {
+  function updateReminderDetails(reminderId, title, date, category, emoji, color) {
     const rem = appState.reminders.find(function (r) {
       return r.id === reminderId;
     });
     if (!rem) return;
 
-    rem.color = colorId;
-    saveState();
-    renderCalendarWidget();
-  }
-
-  function updateReminderDetails(reminderId, title, date, category, emoji) {
-    const rem = appState.reminders.find(function (r) {
-      return r.id === reminderId;
-    });
-    if (!rem) return;
-
-    rem.title = title;
-    rem.date = date;
-    rem.category = category;
-    rem.emoji = emoji;
+    const cleanDate = sanitizeIsoDate(date, getTodayString());
+    rem.title = String(title || "").trim().slice(0, 100) || rem.title;
+    rem.date = cleanDate;
+    rem.category = String(category || "Reminder").slice(0, 32);
+    rem.emoji = String(emoji || "").slice(0, 16);
+    rem.color = color || "theme";
     rem.isSpecial =
       category === "Special Date" || category === "Birthday" || category === "Anniversary";
     editingReminderId = null;
-    selectedCalendarDate = date;
+    selectedCalendarDate = cleanDate;
 
     saveState();
     renderCalendarWidget();
-    showMessage('Updated reminder "' + title + '".', false);
+    showMessage('Updated reminder "' + rem.title + '".', false);
   }
 
   function deleteReminder(reminderId) {
@@ -2946,35 +4587,1287 @@
     if (index === -1) return;
 
     const removed = appState.reminders.splice(index, 1)[0];
+    if (editingReminderId === reminderId) {
+      editingReminderId = null;
+    }
     saveState();
     renderCalendarWidget();
     showMessage('Removed reminder "' + removed.title + '".', false);
   }
 
+  function addExpense(title, amount, category, date) {
+    const targetDate = sanitizeIsoDate(date, getTodayString());
+    const cleanAmount = Math.round(Number(amount) * 100) / 100;
+    if (!Number.isFinite(cleanAmount) || cleanAmount <= 0 || cleanAmount > 1000000000) {
+      showMessage("Please enter a valid expense amount greater than 0.", true);
+      return false;
+    }
+
+    const cleanTitle = String(title || "").trim().slice(0, 120);
+    const newExpense = {
+      id: makeUniqueId("exp"),
+      title: cleanTitle,
+      amount: cleanAmount,
+      category: String(category || "Other").slice(0, 32),
+      date: targetDate,
+      color: "butter"
+    };
+
+    if (!Array.isArray(appState.expenses)) {
+      appState.expenses = [];
+    }
+    appState.expenses.unshift(newExpense);
+    if (appState.expenses.length > 500) {
+      appState.expenses = appState.expenses.slice(0, 500);
+    }
+    collapsedExpenseDays[targetDate] = false;
+
+    const today = getTodayString();
+    if (appState.expenseFilter === "today" && targetDate !== today) {
+      appState.expenseFilter = "all";
+    } else if (
+      appState.expenseFilter === "month" &&
+      targetDate.slice(0, 7) !== today.slice(0, 7)
+    ) {
+      appState.expenseFilter = "all";
+    }
+    if (
+      appState.expenseCategoryFilter &&
+      appState.expenseCategoryFilter !== "all" &&
+      appState.expenseCategoryFilter !== newExpense.category
+    ) {
+      appState.expenseCategoryFilter = "all";
+    }
+
+    saveState();
+    renderAll();
+    showMessage('Logged "' + cleanTitle + '" (' + formatCurrency(newExpense.amount) + ").", false);
+    return true;
+  }
+
+  function updateExpenseDetails(expenseId, title, amount, category, date) {
+    const exp = appState.expenses.find(function (e) {
+      return e.id === expenseId;
+    });
+    if (!exp) return;
+
+    const cleanAmount = Math.round(Number(amount) * 100) / 100;
+    if (!Number.isFinite(cleanAmount) || cleanAmount <= 0 || cleanAmount > 1000000000) {
+      showMessage("Please enter a valid expense amount greater than 0.", true);
+      return;
+    }
+
+    exp.title = String(title || "").trim().slice(0, 120) || exp.title;
+    exp.amount = cleanAmount;
+    exp.category = String(category || "Other").slice(0, 32);
+    exp.date = sanitizeIsoDate(date, getTodayString());
+    editingExpenseId = null;
+
+    saveState();
+    renderAll();
+    showMessage('Updated expense "' + exp.title + '".', false);
+  }
+
+  function deleteExpense(expenseId) {
+    const index = appState.expenses.findIndex(function (e) {
+      return e.id === expenseId;
+    });
+    if (index === -1) return;
+
+    const removed = appState.expenses.splice(index, 1)[0];
+    if (editingExpenseId === expenseId) {
+      editingExpenseId = null;
+    }
+    saveState();
+    renderAll();
+    showMessage('Removed expense "' + removed.title + '".', false);
+  }
+
+  function updateSavingsGoal(name, target) {
+    const cleanTarget = Math.min(1000000000, Math.max(1, Math.round(Number(target) * 100) / 100 || 500));
+    const cleanName = String(name || "").trim().slice(0, 80) || "Savings Goal";
+    if (!appState.savingsGoal) {
+      appState.savingsGoal = { name: cleanName, target: cleanTarget, current: 0, history: [] };
+    } else {
+      appState.savingsGoal.name = cleanName;
+      appState.savingsGoal.target = cleanTarget;
+    }
+    editingSavingsGoal = false;
+    saveState();
+    renderAll();
+    showMessage('Updated savings goal "' + cleanName + '" (' + formatCurrency(cleanTarget) + ").", false);
+  }
+
+  function addSavingsTransaction(amount, note, isWithdraw) {
+    if (!appState.savingsGoal) {
+      appState.savingsGoal = { name: "Savings Goal", target: 500, current: 0, history: [] };
+    }
+    const cleanAmt = Math.round(Number(amount) * 100) / 100;
+    if (!Number.isFinite(cleanAmt) || cleanAmt <= 0 || cleanAmt > 1000000000) {
+      showMessage("Please enter a valid savings amount greater than 0.", true);
+      return false;
+    }
+    const prevCurrent = Math.max(0, Number(appState.savingsGoal.current) || 0);
+    const delta = isWithdraw ? -Math.min(cleanAmt, prevCurrent) : cleanAmt;
+
+    if (isWithdraw && prevCurrent <= 0) {
+      showMessage("Your savings balance is already " + formatCurrency(0) + ".", true);
+      return false;
+    }
+
+    appState.savingsGoal.current = Math.min(
+      1000000000,
+      Math.max(0, Math.round((prevCurrent + delta) * 100) / 100)
+    );
+    if (!Array.isArray(appState.savingsGoal.history)) {
+      appState.savingsGoal.history = [];
+    }
+    appState.savingsGoal.history.unshift({
+      id: makeUniqueId("sav"),
+      amount: delta,
+      note: String(note || "").trim().slice(0, 80) || (isWithdraw ? "Withdrew savings" : "Saved toward goal"),
+      date: getTodayString()
+    });
+    if (appState.savingsGoal.history.length > 200) {
+      appState.savingsGoal.history = appState.savingsGoal.history.slice(0, 200);
+    }
+
+    const target = Number(appState.savingsGoal.target) || 500;
+    const justReached = !isWithdraw && prevCurrent < target && appState.savingsGoal.current >= target;
+
+    let earnedSeeds = 0;
+    if (!isWithdraw) {
+      const prevSteps = Math.floor(prevCurrent / SAVINGS_SEED_STEP);
+      const newSteps = Math.floor(appState.savingsGoal.current / SAVINGS_SEED_STEP);
+      const stepSeeds = Math.max(0, newSteps - prevSteps);
+      earnedSeeds = cleanAmt >= 1 ? Math.max(1, stepSeeds) : stepSeeds;
+      appState.seeds = Math.min(1000000, Math.max(0, (Number(appState.seeds) || 0) + earnedSeeds));
+    }
+
+    saveState();
+    renderAll();
+
+    if (justReached) {
+      triggerPetalConfetti(36);
+      showMessage(
+        'Congratulations! Reached "' +
+          appState.savingsGoal.name +
+          '" goal' +
+          (earnedSeeds > 0
+            ? " and earned +" + earnedSeeds + (earnedSeeds === 1 ? " seed!" : " seeds!")
+            : "!"),
+        false
+      );
+    } else if (isWithdraw) {
+      showMessage("Used " + formatCurrency(Math.abs(delta)) + " from your savings jar.", false);
+    } else if (earnedSeeds > 0) {
+      triggerPetalConfetti(20);
+      showMessage(
+        "Added " +
+          formatCurrency(cleanAmt) +
+          " to your savings jar! Earned +" +
+          earnedSeeds +
+          (earnedSeeds === 1 ? " seed." : " seeds."),
+        false
+      );
+    } else {
+      const rem = SAVINGS_SEED_STEP - (appState.savingsGoal.current % SAVINGS_SEED_STEP);
+      const remText = Number.isInteger(rem) ? formatWholeCurrency(rem) : formatCurrency(rem);
+      showMessage(
+        "Added " +
+          formatCurrency(cleanAmt) +
+          " to your savings jar! (" +
+          remText +
+          " more for +1 seed)",
+        false
+      );
+    }
+    if (!isWithdraw) {
+      announceNewAchievements();
+    }
+    return true;
+  }
+
+  function deleteSavingsEntry(entryId) {
+    if (!appState.savingsGoal || !Array.isArray(appState.savingsGoal.history)) return;
+    const index = appState.savingsGoal.history.findIndex(function (e) {
+      return e.id === entryId;
+    });
+    if (index === -1) return;
+
+    const removed = appState.savingsGoal.history.splice(index, 1)[0];
+    const current = Number(appState.savingsGoal.current) || 0;
+    appState.savingsGoal.current = Math.min(
+      1000000000,
+      Math.max(0, Math.round((current - (Number(removed.amount) || 0)) * 100) / 100)
+    );
+    saveState();
+    renderAll();
+    showMessage("Removed savings log entry.", false);
+  }
+
   // --------------------------------------------------------------------------
   // 9. Static Pixel-Art Slots & Event Listeners Setup
   // --------------------------------------------------------------------------
+  function compressProfileImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || !file.type.startsWith("image/")) {
+        reject(new Error("Please pick an image file (JPG, PNG, or WebP)."));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = function () {
+        reject(new Error("Could not read the selected image."));
+      };
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = function () {
+          reject(new Error("Could not load that image format."));
+        };
+        img.onload = function () {
+          const srcW = img.naturalWidth || img.width;
+          const srcH = img.naturalHeight || img.height;
+          if (!srcW || !srcH) {
+            reject(new Error("Invalid image dimensions."));
+            return;
+          }
+
+          const cropSize = Math.min(srcW, srcH);
+          const sx = Math.floor((srcW - cropSize) / 2);
+          const sy = Math.floor((srcH - cropSize) / 2);
+
+          const attempts = [
+            { size: 160, quality: 0.82 },
+            { size: 128, quality: 0.74 },
+            { size: 96, quality: 0.66 },
+            { size: 72, quality: 0.56 }
+          ];
+
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            reject(new Error("Image processing is unavailable in this browser."));
+            return;
+          }
+
+          for (let i = 0; i < attempts.length; i += 1) {
+            const step = attempts[i];
+            canvas.width = step.size;
+            canvas.height = step.size;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, step.size, step.size);
+            ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, step.size, step.size);
+            const dataUrl = canvas.toDataURL("image/jpeg", step.quality);
+            if (dataUrl && dataUrl.length <= 38000) {
+              resolve(dataUrl);
+              return;
+            }
+          }
+
+          reject(new Error("That image is still too large after compression. Please try a simpler image."));
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getAchievementMetrics() {
+    const stats = appState.stats && typeof appState.stats === "object" ? appState.stats : {};
+    const statsFlowers =
+      stats.flowerCounts && typeof stats.flowerCounts === "object" ? stats.flowerCounts : {};
+
+    const pots = Array.isArray(appState.gardenPots) ? appState.gardenPots : [];
+    const book = Array.isArray(appState.collectionBook) ? appState.collectionBook : [];
+    const tasks = Array.isArray(appState.tasks) ? appState.tasks : [];
+    const habits = Array.isArray(appState.habits) ? appState.habits : [];
+    const entries = Array.isArray(appState.journalEntries) ? appState.journalEntries : [];
+
+    const activePlantedCount = pots.filter(function (p) {
+      return Boolean(p.flowerId);
+    }).length;
+    const potBloomedCount = pots.filter(function (p) {
+      return p.stage === 3 && Boolean(p.flowerId);
+    }).length;
+    const currentCompletedTasks = tasks.filter(function (t) {
+      return Boolean(t.completed);
+    }).length;
+    const habitCheckins = habits.reduce(function (sum, h) {
+      return sum + (Number(h.totalDays) || 0);
+    }, 0);
+
+    const flowerCounts = {};
+    FLOWER_CATALOG.forEach(function (flower) {
+      const potCount = pots.filter(function (p) {
+        return p.stage === 3 && p.flowerId === flower.id;
+      }).length;
+      const bookCount = book.filter(function (b) {
+        return b.flowerId === flower.id;
+      }).length;
+      flowerCounts[flower.id] = Math.max(
+        Number(statsFlowers[flower.id]) || 0,
+        potCount,
+        bookCount
+      );
+    });
+
+    const uniqueSpeciesMap = {};
+    book.forEach(function (b) {
+      if (b.flowerId) uniqueSpeciesMap[b.flowerId] = true;
+    });
+
+    return {
+      seedsPlanted: Math.max(Number(stats.seedsPlanted) || 0, activePlantedCount, book.length),
+      flowersBloomed: Math.max(Number(stats.flowersBloomed) || 0, potBloomedCount, book.length),
+      uniqueSpecies: Object.keys(uniqueSpeciesMap).length,
+      tasksCompleted: Math.max(Number(stats.tasksCompleted) || 0, currentCompletedTasks),
+      habitCheckins: habitCheckins,
+      journalEntries: entries.length,
+      savingsCurrent: Math.floor(Number(appState.savingsGoal && appState.savingsGoal.current) || 0),
+      flowerCounts: flowerCounts
+    };
+  }
+
+  function getAchievementProgressList() {
+    const metrics = getAchievementMetrics();
+    return ACHIEVEMENT_CATALOG.map(function (ach) {
+      let current = 0;
+      if (ach.metric.indexOf("flower:") === 0) {
+        const fId = ach.metric.slice(7);
+        current = metrics.flowerCounts[fId] || 0;
+      } else {
+        current = metrics[ach.metric] || 0;
+      }
+      const unlocked = current >= ach.target;
+      return {
+        id: ach.id,
+        emoji: ach.emoji,
+        title: ach.title,
+        desc: ach.desc,
+        target: ach.target,
+        current: Math.min(current, ach.target),
+        unlocked: unlocked,
+        displayLabel: ach.emoji + " " + ach.title
+      };
+    });
+  }
+
+  function getTitleDisplayForProfile(profile) {
+    const titleId = profile && profile.selectedTitleId ? profile.selectedTitleId : "";
+    if (!titleId) return "";
+    const list = getAchievementProgressList();
+    const match = list.find(function (item) {
+      return item.id === titleId && item.unlocked;
+    });
+    return match ? match.displayLabel : "";
+  }
+
+  function syncKnownAchievements() {
+    const map = {};
+    getAchievementProgressList().forEach(function (item) {
+      if (item.unlocked) map[item.id] = true;
+    });
+    knownUnlockedTitles = map;
+    hasInitializedAchievementCache = true;
+  }
+
+  function openTitleUnlockModal(newlyUnlocked) {
+    if (!Array.isArray(newlyUnlocked) || newlyUnlocked.length === 0) return;
+
+    const modal = document.getElementById("title-unlock-modal");
+    if (!modal) return;
+
+    const eyebrowEl = document.getElementById("title-unlock-eyebrow");
+    const emojiEl = document.getElementById("title-unlock-emoji");
+    const headingEl = document.getElementById("title-unlock-heading");
+    const descEl = document.getElementById("title-unlock-desc");
+    const extraListEl = document.getElementById("title-unlock-extra-list");
+    const equipBtn = document.getElementById("title-unlock-equip-btn");
+
+    pendingUnlockSelectionId = newlyUnlocked[0].id;
+
+    const renderSelectedUnlock = function (selectedItem) {
+      if (!selectedItem) return;
+      pendingUnlockSelectionId = selectedItem.id;
+      if (emojiEl) emojiEl.textContent = selectedItem.emoji || "🏆";
+      if (headingEl) headingEl.textContent = selectedItem.title;
+      if (descEl) descEl.textContent = selectedItem.desc;
+      if (equipBtn) {
+        const currentSelected = (draftProfile || getSafeProfile()).selectedTitleId;
+        equipBtn.textContent = currentSelected === selectedItem.id ? "Equipped ✓" : "Equip Title";
+      }
+      if (extraListEl) {
+        extraListEl.querySelectorAll(".title-unlock-extra-chip").forEach(function (chip) {
+          chip.classList.toggle("is-active", chip.getAttribute("data-unlock-id") === selectedItem.id);
+        });
+      }
+    };
+
+    if (eyebrowEl) {
+      eyebrowEl.textContent =
+        newlyUnlocked.length > 1 ? newlyUnlocked.length + " Titles Unlocked!" : "Title Unlocked!";
+    }
+
+    if (extraListEl) {
+      extraListEl.innerHTML = "";
+      if (newlyUnlocked.length > 1) {
+        extraListEl.hidden = false;
+        newlyUnlocked.forEach(function (item) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "title-unlock-extra-chip";
+          chip.setAttribute("data-unlock-id", item.id);
+          chip.textContent = item.displayLabel;
+          chip.addEventListener("click", function () {
+            renderSelectedUnlock(item);
+          });
+          extraListEl.appendChild(chip);
+        });
+      } else {
+        extraListEl.hidden = true;
+      }
+    }
+
+    renderSelectedUnlock(newlyUnlocked[0]);
+    modal.hidden = false;
+    triggerPetalConfetti(28);
+    if (equipBtn) equipBtn.focus();
+  }
+
+  function closeTitleUnlockModal() {
+    const modal = document.getElementById("title-unlock-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    pendingUnlockSelectionId = null;
+  }
+
+  function announceNewAchievements() {
+    const list = getAchievementProgressList();
+    if (!hasInitializedAchievementCache) {
+      syncKnownAchievements();
+      return;
+    }
+    const newlyUnlocked = [];
+    list.forEach(function (item) {
+      if (item.unlocked && !knownUnlockedTitles[item.id]) {
+        knownUnlockedTitles[item.id] = true;
+        newlyUnlocked.push(item);
+      }
+    });
+    if (newlyUnlocked.length > 0) {
+      openTitleUnlockModal(newlyUnlocked);
+    }
+  }
+
+  function getSafeProfile() {
+    const saved = appState.profile && typeof appState.profile === "object" ? appState.profile : {};
+    return {
+      nickname: typeof saved.nickname === "string" ? saved.nickname : "",
+      tagline: typeof saved.tagline === "string" ? saved.tagline : "",
+      bio: typeof saved.bio === "string" ? saved.bio : "",
+      avatarMode: saved.avatarMode || (currentAuthUser && currentAuthUser.photoURL ? "google" : "pixel"),
+      pixelAvatarId: saved.pixelAvatarId || "sunflower",
+      customEmoji: saved.customEmoji || "🌻",
+      customImage: typeof saved.customImage === "string" ? saved.customImage : "",
+      accentColor: saved.accentColor || "pink",
+      selectedTitleId: typeof saved.selectedTitleId === "string" ? saved.selectedTitleId : ""
+    };
+  }
+
+  function getEffectiveAvatarMode(profile) {
+    if (profile.avatarMode === "upload" && profile.customImage) {
+      return "upload";
+    }
+    if (profile.avatarMode === "google" && currentAuthUser && currentAuthUser.photoURL) {
+      return "google";
+    }
+    if (profile.avatarMode === "emoji") {
+      return "emoji";
+    }
+    return "pixel";
+  }
+
+  function renderProfilePreview(profile) {
+    const bannerEl = document.getElementById("profile-preview-banner");
+    const avatarEl = document.getElementById("profile-preview-avatar");
+    const nameEl = document.getElementById("profile-preview-name");
+    const taglineEl = document.getElementById("profile-preview-tagline");
+    const bioEl = document.getElementById("profile-preview-bio");
+
+    const colorClass = "pastel-" + (profile.accentColor || "pink");
+    if (bannerEl) {
+      bannerEl.className = "profile-preview-banner " + colorClass;
+    }
+
+    if (avatarEl) {
+      avatarEl.className = "profile-preview-avatar " + colorClass;
+      avatarEl.innerHTML = "";
+      const mode = getEffectiveAvatarMode(profile);
+      if (mode === "upload" && profile.customImage) {
+        const img = document.createElement("img");
+        img.src = profile.customImage;
+        img.alt = profile.nickname || "Uploaded profile picture";
+        avatarEl.appendChild(img);
+      } else if (mode === "google" && currentAuthUser && currentAuthUser.photoURL) {
+        const img = document.createElement("img");
+        img.src = currentAuthUser.photoURL;
+        img.alt = profile.nickname || currentAuthUser.displayName || "Profile picture";
+        avatarEl.appendChild(img);
+      } else if (mode === "emoji") {
+        const span = document.createElement("span");
+        span.className = "profile-preview-emoji";
+        span.textContent = profile.customEmoji || "🌻";
+        avatarEl.appendChild(span);
+      } else {
+        avatarEl.innerHTML = getProfilePixelAvatarSvg(profile.pixelAvatarId || "sunflower", 44);
+      }
+    }
+
+    if (nameEl) {
+      const displayName =
+        (profile.nickname && profile.nickname.trim()) ||
+        (currentAuthUser && currentAuthUser.displayName) ||
+        "Sunseed Friend";
+      nameEl.textContent = displayName;
+    }
+
+    if (taglineEl) {
+      const tag = getTitleDisplayForProfile(profile);
+      taglineEl.textContent = tag;
+      taglineEl.hidden = !tag;
+    }
+
+    if (bioEl) {
+      const bio = (profile.bio || "").trim();
+      bioEl.textContent = bio || "Add a nickname, bio, and custom avatar!";
+    }
+  }
+
+  function renderProfileModalControls(profile) {
+    const googleBtn = document.getElementById("avatar-mode-google-btn");
+    const hasGooglePhoto = Boolean(currentAuthUser && currentAuthUser.photoURL);
+    if (googleBtn) {
+      googleBtn.hidden = !hasGooglePhoto;
+      googleBtn.disabled = !hasGooglePhoto;
+    }
+
+    const selectedTabMode =
+      profile.avatarMode === "upload"
+        ? "upload"
+        : profile.avatarMode === "google" && hasGooglePhoto
+          ? "google"
+          : profile.avatarMode === "emoji"
+            ? "emoji"
+            : "pixel";
+
+    document.querySelectorAll("[data-avatar-mode]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-avatar-mode") === selectedTabMode);
+    });
+
+    const pixelSection = document.getElementById("profile-pixel-section");
+    const emojiSection = document.getElementById("profile-emoji-section");
+    const uploadSection = document.getElementById("profile-upload-section");
+    const clearImgBtn = document.getElementById("profile-clear-image-btn");
+    const uploadNote = document.getElementById("profile-upload-note");
+
+    if (pixelSection) pixelSection.hidden = selectedTabMode !== "pixel";
+    if (emojiSection) emojiSection.hidden = selectedTabMode !== "emoji";
+    if (uploadSection) uploadSection.hidden = selectedTabMode !== "upload";
+    if (clearImgBtn) clearImgBtn.hidden = !profile.customImage;
+    if (uploadNote) {
+      uploadNote.textContent = profile.customImage
+        ? "Custom photo loaded! Click Save Profile to apply it."
+        : "Upload any photo — it is automatically cropped and resized for fast sync.";
+    }
+
+    const achievementsCountEl = document.getElementById("profile-achievements-count");
+    const equippedTitleTextEl = document.getElementById("profile-equipped-title-text");
+    const achievements = getAchievementProgressList();
+    const unlockedCount = achievements.filter(function (a) {
+      return a.unlocked;
+    }).length;
+    const equippedLabel = getTitleDisplayForProfile(profile);
+
+    if (achievementsCountEl) {
+      achievementsCountEl.textContent = unlockedCount + " / " + achievements.length + " Unlocked";
+    }
+    if (equippedTitleTextEl) {
+      equippedTitleTextEl.textContent = equippedLabel || "No title equipped";
+    }
+
+    const titlesModal = document.getElementById("titles-modal");
+    if (titlesModal && !titlesModal.hidden) {
+      renderTitlesModal(profile);
+    }
+
+    const colorPicker = document.getElementById("profile-color-picker");
+    renderSwatchButtons(colorPicker, PAGE_THEMES, profile.accentColor || "pink", true, function (colorId) {
+      if (!draftProfile) draftProfile = getSafeProfile();
+      draftProfile.accentColor = colorId;
+      applyPageTheme(colorId);
+      renderProfilePreview(draftProfile);
+      renderProfileModalControls(draftProfile);
+    });
+
+    const pixelPicker = document.getElementById("profile-pixel-picker");
+    if (pixelPicker) {
+      pixelPicker.innerHTML = "";
+      PROFILE_PIXEL_AVATARS.forEach(function (opt) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "profile-pixel-option" +
+          ((profile.pixelAvatarId || "sunflower") === opt.id ? " is-active" : "");
+        btn.innerHTML = getProfilePixelAvatarSvg(opt.id, 34);
+        const label = document.createElement("span");
+        label.textContent = opt.label;
+        btn.appendChild(label);
+        btn.addEventListener("click", function () {
+          if (!draftProfile) draftProfile = getSafeProfile();
+          draftProfile.avatarMode = "pixel";
+          draftProfile.pixelAvatarId = opt.id;
+          renderProfilePreview(draftProfile);
+          renderProfileModalControls(draftProfile);
+        });
+        pixelPicker.appendChild(btn);
+      });
+    }
+  }
+
+  function renderProfileUi() {
+    const profile = getSafeProfile();
+    const effectiveMode = getEffectiveAvatarMode(profile);
+    applyPageTheme(draftProfile ? draftProfile.accentColor : profile.accentColor);
+
+    // 1. Header picture-only profile button
+    const headerBtn = document.getElementById("header-profile-btn");
+    const headerImg = document.getElementById("header-profile-img");
+    const headerPixel = document.getElementById("header-profile-pixel");
+    const headerEmoji = document.getElementById("header-profile-emoji");
+
+    if (headerBtn) {
+      headerBtn.className = "profile-avatar-btn";
+      const friendlyName =
+        (profile.nickname && profile.nickname.trim()) ||
+        (currentAuthUser && currentAuthUser.displayName) ||
+        "your profile";
+      headerBtn.title = "Customize " + friendlyName;
+      headerBtn.setAttribute("aria-label", "Customize " + friendlyName);
+    }
+
+    if (headerImg && headerPixel && headerEmoji) {
+      if (effectiveMode === "upload" && profile.customImage) {
+        headerImg.src = profile.customImage;
+        headerImg.alt = profile.nickname || "Profile picture";
+        headerImg.hidden = false;
+        headerPixel.hidden = true;
+        headerEmoji.hidden = true;
+      } else if (effectiveMode === "google" && currentAuthUser && currentAuthUser.photoURL) {
+        headerImg.src = currentAuthUser.photoURL;
+        headerImg.alt = profile.nickname || currentAuthUser.displayName || "Profile picture";
+        headerImg.hidden = false;
+        headerPixel.hidden = true;
+        headerEmoji.hidden = true;
+      } else if (effectiveMode === "emoji") {
+        headerImg.hidden = true;
+        headerPixel.hidden = true;
+        headerEmoji.hidden = false;
+        headerEmoji.textContent = profile.customEmoji || "🌻";
+      } else {
+        headerImg.hidden = true;
+        headerEmoji.hidden = true;
+        headerPixel.hidden = false;
+        headerPixel.innerHTML = getProfilePixelAvatarSvg(profile.pixelAvatarId || "sunflower", 28);
+      }
+    }
+
+    // 2. Home hero custom name, equipped achievement title & bio
+    const homeHeading = document.getElementById("home-heading");
+    const homeTagline = document.getElementById("home-profile-tagline");
+    const homeBio = document.getElementById("home-profile-bio");
+
+    if (homeHeading) {
+      homeHeading.textContent = "Today's Overview";
+    }
+    if (homeTagline) {
+      const tag = getTitleDisplayForProfile(profile);
+      homeTagline.textContent = tag;
+      homeTagline.hidden = !tag;
+    }
+    if (homeBio) {
+      const bio = (profile.bio || "").trim();
+      homeBio.textContent = bio;
+      homeBio.hidden = !bio;
+    }
+
+    // 3. Intro screen name & art
+    const introTitle = document.getElementById("intro-title");
+    const introSubtitle = document.getElementById("intro-welcome-subtitle");
+    const introHero = document.getElementById("intro-hero-art");
+    const customName =
+      (profile.nickname && profile.nickname.trim()) ||
+      (currentAuthUser && currentAuthUser.displayName) ||
+      "";
+
+    if (introTitle) {
+      introTitle.textContent = customName ? "Welcome, " + customName + "!" : "Welcome!";
+    }
+    if (introSubtitle) {
+      if (profile.bio && profile.bio.trim()) {
+        introSubtitle.textContent = profile.bio.trim();
+      } else if (currentAuthUser) {
+        introSubtitle.textContent = "Your cozy daily planner, habit tracker, and virtual garden.";
+      } else {
+        introSubtitle.textContent =
+          "Sign in with Google to save across devices, or continue locally.";
+      }
+    }
+    if (introHero) {
+      if (effectiveMode === "upload" && profile.customImage) {
+        introHero.innerHTML = "";
+        const heroImg = document.createElement("img");
+        heroImg.src = profile.customImage;
+        heroImg.alt = customName || "Profile picture";
+        introHero.appendChild(heroImg);
+      } else if (effectiveMode === "google" && currentAuthUser && currentAuthUser.photoURL) {
+        introHero.innerHTML = "";
+        const heroImg = document.createElement("img");
+        heroImg.src = currentAuthUser.photoURL;
+        heroImg.alt = customName || "Profile picture";
+        introHero.appendChild(heroImg);
+      } else if (effectiveMode === "emoji") {
+        introHero.innerHTML = "";
+        const emojiSpan = document.createElement("span");
+        emojiSpan.className = "profile-preview-emoji";
+        emojiSpan.textContent = profile.customEmoji || "🌻";
+        introHero.appendChild(emojiSpan);
+      } else {
+        introHero.innerHTML = getProfilePixelAvatarSvg(profile.pixelAvatarId || "sunflower", 58);
+      }
+    }
+
+    // 4. Keep modal preview synced if modal is open
+    const modal = document.getElementById("profile-modal");
+    if (modal && !modal.hidden && draftProfile) {
+      renderProfilePreview(draftProfile);
+      renderProfileModalControls(draftProfile);
+    }
+  }
+
+  function renderAuthUi() {
+    const introGoogleBtn = document.getElementById("intro-google-btn");
+    const introSignedInRow = document.getElementById("intro-signedin-row");
+    const introSignedInName = document.getElementById("intro-signedin-name");
+    const headerLoginBtn = document.getElementById("header-google-login-btn");
+
+    const modalStatusText = document.getElementById("profile-google-status-text");
+    const modalSignInBtn = document.getElementById("profile-google-signin-btn");
+    const modalSignOutBtn = document.getElementById("profile-google-signout-btn");
+
+    if (currentAuthUser) {
+      const displayName = currentAuthUser.displayName || "Friend";
+      if (introGoogleBtn) introGoogleBtn.hidden = true;
+      if (introSignedInRow) introSignedInRow.hidden = false;
+      if (introSignedInName) introSignedInName.textContent = "Signed in as " + displayName;
+      if (headerLoginBtn) headerLoginBtn.hidden = true;
+
+      if (modalStatusText) modalStatusText.textContent = "Synced with " + displayName;
+      if (modalSignInBtn) modalSignInBtn.hidden = true;
+      if (modalSignOutBtn) modalSignOutBtn.hidden = false;
+    } else {
+      if (introGoogleBtn) introGoogleBtn.hidden = false;
+      if (introSignedInRow) introSignedInRow.hidden = true;
+      if (headerLoginBtn) headerLoginBtn.hidden = false;
+
+      if (modalStatusText) modalStatusText.textContent = "Using local mode";
+      if (modalSignInBtn) modalSignInBtn.hidden = false;
+      if (modalSignOutBtn) modalSignOutBtn.hidden = true;
+    }
+
+    renderProfileUi();
+  }
+
+  function openProfileModal() {
+    const modal = document.getElementById("profile-modal");
+    if (!modal) return;
+
+    draftProfile = getSafeProfile();
+
+    const nicknameInput = document.getElementById("profile-nickname-input");
+    const bioInput = document.getElementById("profile-bio-input");
+    const emojiInput = document.getElementById("profile-emoji-input");
+
+    if (nicknameInput) nicknameInput.value = draftProfile.nickname;
+    if (bioInput) bioInput.value = draftProfile.bio;
+    if (emojiInput) emojiInput.value = draftProfile.customEmoji || "🌻";
+
+    renderProfilePreview(draftProfile);
+    renderProfileModalControls(draftProfile);
+    modal.hidden = false;
+
+    if (nicknameInput) nicknameInput.focus();
+  }
+
+  function closeProfileModal() {
+    const modal = document.getElementById("profile-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    draftProfile = null;
+    applyPageTheme();
+  }
+
+  function applySelectedTitleChoice(titleId, displayLabel) {
+    if (draftProfile) {
+      draftProfile.selectedTitleId = titleId || "";
+      draftProfile.tagline = displayLabel || "";
+      renderProfilePreview(draftProfile);
+      renderProfileModalControls(draftProfile);
+      renderTitlesModal(draftProfile);
+      return;
+    }
+
+    if (!appState.profile || typeof appState.profile !== "object") {
+      appState.profile = getSafeProfile();
+    }
+    appState.profile.selectedTitleId = titleId || "";
+    appState.profile.tagline = (displayLabel || "").slice(0, 40);
+    saveState();
+    renderAll();
+    renderTitlesModal(getSafeProfile());
+  }
+
+  function renderTitlesModal(profileOverride) {
+    const profile = profileOverride || draftProfile || getSafeProfile();
+    const listEl = document.getElementById("profile-achievements-list");
+    const countEl = document.getElementById("titles-modal-count");
+    const achievements = getAchievementProgressList();
+    const unlockedCount = achievements.filter(function (a) {
+      return a.unlocked;
+    }).length;
+
+    if (countEl) {
+      countEl.textContent = unlockedCount + " / " + achievements.length + " Unlocked";
+    }
+    if (!listEl) return;
+
+    listEl.innerHTML = "";
+    const activeTitleId = getTitleDisplayForProfile(profile) ? profile.selectedTitleId : "";
+
+    const noneBtn = document.createElement("button");
+    noneBtn.type = "button";
+    noneBtn.className = "achievement-option is-unlocked" + (!activeTitleId ? " is-selected" : "");
+    noneBtn.setAttribute("role", "radio");
+    noneBtn.setAttribute("aria-checked", String(!activeTitleId));
+
+    const noneTop = document.createElement("div");
+    noneTop.className = "achievement-top-row";
+    const noneTitle = document.createElement("span");
+    noneTitle.className = "achievement-title-text";
+    noneTitle.textContent = "No Title";
+    const noneState = document.createElement("span");
+    noneState.className = "achievement-progress";
+    noneState.textContent = !activeTitleId ? "Equipped" : "Hidden";
+    noneTop.appendChild(noneTitle);
+    noneTop.appendChild(noneState);
+
+    const noneDesc = document.createElement("span");
+    noneDesc.className = "achievement-desc";
+    noneDesc.textContent = "Hide title badge next to your name";
+
+    noneBtn.appendChild(noneTop);
+    noneBtn.appendChild(noneDesc);
+    noneBtn.addEventListener("click", function () {
+      applySelectedTitleChoice("", "");
+    });
+    listEl.appendChild(noneBtn);
+
+    const sortedAchievements = achievements.slice().sort(function (a, b) {
+      if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
+      return 0;
+    });
+
+    sortedAchievements.forEach(function (ach) {
+      const isSelected = activeTitleId === ach.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className =
+        "achievement-option " +
+        (ach.unlocked ? "is-unlocked" : "is-locked") +
+        (isSelected ? " is-selected" : "");
+      btn.disabled = !ach.unlocked;
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", String(isSelected));
+
+      const topRow = document.createElement("div");
+      topRow.className = "achievement-top-row";
+
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "achievement-title-text";
+      titleSpan.textContent = (ach.unlocked ? ach.emoji : "🔒") + " " + ach.title;
+
+      const progressSpan = document.createElement("span");
+      progressSpan.className = "achievement-progress tabular-num";
+      progressSpan.textContent = isSelected
+        ? "Equipped"
+        : ach.unlocked
+          ? "Unlocked"
+          : ach.current + "/" + ach.target;
+
+      topRow.appendChild(titleSpan);
+      topRow.appendChild(progressSpan);
+
+      const descSpan = document.createElement("span");
+      descSpan.className = "achievement-desc";
+      descSpan.textContent = ach.desc;
+
+      btn.appendChild(topRow);
+      btn.appendChild(descSpan);
+
+      if (ach.unlocked) {
+        btn.addEventListener("click", function () {
+          applySelectedTitleChoice(ach.id, ach.displayLabel);
+        });
+      }
+
+      listEl.appendChild(btn);
+    });
+  }
+
+  function openTitlesModal() {
+    const modal = document.getElementById("titles-modal");
+    if (!modal) return;
+    renderTitlesModal(draftProfile || getSafeProfile());
+    modal.hidden = false;
+    const closeBtn = document.getElementById("titles-modal-close-btn");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeTitlesModal() {
+    const modal = document.getElementById("titles-modal");
+    if (!modal) return;
+    modal.hidden = true;
+  }
+
+  function openGardenShopModal() {
+    const modal = document.getElementById("garden-shop-modal");
+    if (!modal) return;
+    renderGardenSection();
+    modal.hidden = false;
+    const closeBtn = document.getElementById("garden-shop-close-btn");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeGardenShopModal() {
+    const modal = document.getElementById("garden-shop-modal");
+    if (!modal) return;
+    modal.hidden = true;
+  }
+
+  function openSaveFlowerModal(potIndex) {
+    const pot = appState.gardenPots[potIndex];
+    if (!pot || !pot.flowerId || pot.stage < 3) return;
+
+    const modal = document.getElementById("save-flower-modal");
+    if (!modal) return;
+
+    const flowerInfo =
+      FLOWER_CATALOG.find(function (f) {
+        return f.id === pot.flowerId;
+      }) || FLOWER_CATALOG[0];
+
+    pendingBookPotIndex = potIndex;
+
+    const previewArt = document.getElementById("save-flower-preview-art");
+    const speciesLabel = document.getElementById("save-flower-species-label");
+    const potLabel = document.getElementById("save-flower-pot-label");
+    const nameInput = document.getElementById("save-flower-name-input");
+    const noteInput = document.getElementById("save-flower-note-input");
+
+    if (previewArt) {
+      previewArt.innerHTML = getPlantStageSvg(
+        pot.flowerId,
+        3,
+        66,
+        pot.potColor,
+        pot.potStyle || "classic"
+      );
+    }
+    if (speciesLabel) speciesLabel.textContent = flowerInfo.name;
+    if (potLabel) potLabel.textContent = "Full Bloom · Pot #" + (pot.potIndex + 1);
+    if (nameInput) nameInput.value = "";
+    if (noteInput) noteInput.value = "";
+
+    modal.hidden = false;
+    if (nameInput) nameInput.focus();
+  }
+
+  function closeSaveFlowerModal() {
+    const modal = document.getElementById("save-flower-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    pendingBookPotIndex = null;
+  }
+
+  function saveFlowerToBook(potIndex, customName, customNote) {
+    const pot = appState.gardenPots[potIndex];
+    if (!pot || !pot.flowerId || pot.stage < 3) return;
+
+    const flowerInfo =
+      FLOWER_CATALOG.find(function (f) {
+        return f.id === pot.flowerId;
+      }) || FLOWER_CATALOG[0];
+
+    const finalName = (customName || "").trim().slice(0, 40) || flowerInfo.name;
+    const finalNote = (customNote || "").trim().slice(0, 80);
+
+    if (!Array.isArray(appState.collectionBook)) {
+      appState.collectionBook = [];
+    }
+
+    appState.collectionBook.unshift({
+      id: makeUniqueId("flower"),
+      flowerId: flowerInfo.id,
+      speciesName: flowerInfo.name,
+      name: finalName,
+      note: finalNote,
+      potColor: pot.potColor || "terracotta",
+      potStyle: pot.potStyle || "classic",
+      collectedAt: getTodayString()
+    });
+    if (appState.collectionBook.length > 300) {
+      appState.collectionBook = appState.collectionBook.slice(0, 300);
+    }
+
+    pot.savedToBook = true;
+    saveState();
+    renderAll();
+    closeSaveFlowerModal();
+    triggerPetalConfetti(22);
+    showMessage('Added "' + finalName + '" to your Collection Book!', false);
+    announceNewAchievements();
+  }
+
+  function renameCollectionEntry(entryId, newName) {
+    if (!Array.isArray(appState.collectionBook)) return;
+    const entry = appState.collectionBook.find(function (item) {
+      return item.id === entryId;
+    });
+    if (!entry) return;
+
+    const trimmed = (newName || "").trim().slice(0, 40);
+    if (!trimmed) {
+      showMessage("Please enter a flower name.", true);
+      return;
+    }
+
+    entry.name = trimmed;
+    editingBookEntryId = null;
+    saveState();
+    renderAll();
+    showMessage('Renamed flower to "' + trimmed + '".', false);
+  }
+
+  function deleteCollectionEntry(entryId) {
+    if (!Array.isArray(appState.collectionBook)) return;
+    const idx = appState.collectionBook.findIndex(function (item) {
+      return item.id === entryId;
+    });
+    if (idx === -1) return;
+
+    const removed = appState.collectionBook.splice(idx, 1)[0];
+    if (editingBookEntryId === entryId) {
+      editingBookEntryId = null;
+    }
+    saveState();
+    renderAll();
+    showMessage('Removed "' + removed.name + '" from Collection Book.', false);
+  }
+
+  function renderCollectionBookModal() {
+    const entries = Array.isArray(appState.collectionBook) ? appState.collectionBook : [];
+    const collectedSpecies = {};
+    entries.forEach(function (entry) {
+      collectedSpecies[entry.flowerId] = true;
+    });
+
+    const speciesCountEl = document.getElementById("collection-species-count");
+    if (speciesCountEl) {
+      const discovered = Object.keys(collectedSpecies).length;
+      speciesCountEl.textContent = discovered + " / " + FLOWER_CATALOG.length + " Species";
+    }
+
+    const stripEl = document.getElementById("collection-species-strip");
+    if (stripEl) {
+      stripEl.innerHTML = "";
+      FLOWER_CATALOG.forEach(function (flower) {
+        const isCollected = Boolean(collectedSpecies[flower.id]);
+        const chip = document.createElement("span");
+        chip.className = "species-chip" + (isCollected ? " is-collected" : "");
+        chip.title = isCollected ? flower.name + " collected" : flower.name + " not yet collected";
+
+        const miniArt = document.createElement("span");
+        miniArt.className = "mini-icon-slot";
+        miniArt.innerHTML = getPlantStageSvg(flower.id, 3, 20);
+
+        const label = document.createElement("span");
+        label.textContent = flower.name + (isCollected ? " ✓" : "");
+
+        chip.appendChild(miniArt);
+        chip.appendChild(label);
+        stripEl.appendChild(chip);
+      });
+    }
+
+    const gridEl = document.getElementById("collection-book-grid");
+    if (!gridEl) return;
+    gridEl.innerHTML = "";
+
+    if (entries.length === 0) {
+      const emptyDiv = document.createElement("div");
+      emptyDiv.className = "empty-state";
+      emptyDiv.style.gridColumn = "1 / -1";
+      emptyDiv.textContent =
+        "Your Collection Book is empty. Water any flower to Full Bloom (Stage 3/3) and click Add to Book to save and name it!";
+      gridEl.appendChild(emptyDiv);
+      return;
+    }
+
+    entries.forEach(function (entry) {
+      const card = document.createElement("article");
+      card.className = "collection-flower-card";
+
+      const art = document.createElement("div");
+      art.className = "collection-flower-art";
+      art.innerHTML = getPlantStageSvg(
+        entry.flowerId,
+        3,
+        66,
+        entry.potColor || "terracotta",
+        entry.potStyle || "classic"
+      );
+
+      card.appendChild(art);
+
+      if (editingBookEntryId === entry.id) {
+        const renameForm = document.createElement("form");
+        renameForm.className = "collection-rename-form";
+        renameForm.noValidate = true;
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.maxLength = 40;
+        nameInput.value = entry.name;
+        nameInput.setAttribute("aria-label", "Rename flower");
+
+        const btnRow = document.createElement("div");
+        btnRow.className = "collection-flower-actions";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "submit";
+        saveBtn.className = "btn btn-small btn-primary";
+        saveBtn.textContent = "Save";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn btn-small btn-outline";
+        cancelBtn.textContent = "Cancel";
+        cancelBtn.addEventListener("click", function () {
+          editingBookEntryId = null;
+          renderCollectionBookModal();
+        });
+
+        btnRow.appendChild(saveBtn);
+        btnRow.appendChild(cancelBtn);
+        renameForm.appendChild(nameInput);
+        renameForm.appendChild(btnRow);
+
+        renameForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          renameCollectionEntry(entry.id, nameInput.value);
+        });
+
+        card.appendChild(renameForm);
+      } else {
+        const nameEl = document.createElement("h3");
+        nameEl.className = "collection-flower-name";
+        nameEl.textContent = entry.name;
+
+        const metaEl = document.createElement("p");
+        metaEl.className = "collection-flower-meta";
+        metaEl.textContent = entry.speciesName + " · " + formatShortDate(entry.collectedAt);
+
+        card.appendChild(nameEl);
+        card.appendChild(metaEl);
+
+        if (entry.note) {
+          const noteEl = document.createElement("p");
+          noteEl.className = "collection-flower-note";
+          noteEl.textContent = entry.note;
+          card.appendChild(noteEl);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "collection-flower-actions";
+
+        const renameBtn = document.createElement("button");
+        renameBtn.type = "button";
+        renameBtn.className = "btn btn-small btn-outline";
+        renameBtn.textContent = "Rename";
+        renameBtn.addEventListener("click", function () {
+          editingBookEntryId = entry.id;
+          renderCollectionBookModal();
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn btn-small btn-danger";
+        deleteBtn.textContent = "Remove";
+        deleteBtn.addEventListener("click", function () {
+          deleteCollectionEntry(entry.id);
+        });
+
+        actions.appendChild(renameBtn);
+        actions.appendChild(deleteBtn);
+        card.appendChild(actions);
+      }
+
+      gridEl.appendChild(card);
+    });
+  }
+
+  function openCollectionBookModal() {
+    const modal = document.getElementById("collection-book-modal");
+    if (!modal) return;
+    editingBookEntryId = null;
+    renderCollectionBookModal();
+    modal.hidden = false;
+    const closeBtn = document.getElementById("collection-book-close-btn");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeCollectionBookModal() {
+    const modal = document.getElementById("collection-book-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    editingBookEntryId = null;
+  }
+
   function populateStaticPixelArt() {
     const introHero = document.getElementById("intro-hero-art");
     if (introHero) introHero.innerHTML = getPlantStageSvg("sunflower", 3, 58);
-
-    const introPlannerIcon = document.getElementById("intro-icon-planner");
-    if (introPlannerIcon) introPlannerIcon.innerHTML = getHabitIconSvg("study", 28);
-
-    const introGardenIcon = document.getElementById("intro-icon-garden");
-    if (introGardenIcon) introGardenIcon.innerHTML = getPlantStageSvg("tulip", 3, 30);
-
-    const introHabitsIcon = document.getElementById("intro-icon-habits");
-    if (introHabitsIcon) introHabitsIcon.innerHTML = getHabitIconSvg("exercise", 28);
-
-    const introJournalIcon = document.getElementById("intro-icon-journal");
-    if (introJournalIcon) introJournalIcon.innerHTML = getHabitIconSvg("journal", 28);
 
     const brandIcon = document.getElementById("brand-pixel-icon");
     if (brandIcon) brandIcon.innerHTML = getSunflowerLogoSvg(28);
 
     const headerSeed = document.getElementById("header-seed-icon");
     if (headerSeed) headerSeed.innerHTML = getSeedIconSvg(20);
+
+    const gardenBookBtnIcon = document.getElementById("garden-book-btn-icon");
+    if (gardenBookBtnIcon) gardenBookBtnIcon.innerHTML = getBookIconSvg(18);
+
+    const collectionBookHeaderIcon = document.getElementById("collection-book-header-icon");
+    if (collectionBookHeaderIcon) collectionBookHeaderIcon.innerHTML = getBookIconSvg(24);
 
     const homeSeedArt = document.getElementById("home-seed-art");
     if (homeSeedArt) homeSeedArt.innerHTML = getSeedIconSvg(28);
@@ -2987,6 +5880,9 @@
 
     const homeJournalArt = document.getElementById("home-journal-art");
     if (homeJournalArt) homeJournalArt.innerHTML = getHabitIconSvg("journal", 28);
+
+    const homeExpenseArt = document.getElementById("home-expense-art");
+    if (homeExpenseArt) homeExpenseArt.innerHTML = getExpenseCoinSvg(28);
   }
 
   let introLoadingTimer = null;
@@ -3008,10 +5904,11 @@
       if (percentEl) percentEl.textContent = clamped + "%";
       if (trackEl) trackEl.setAttribute("aria-valuenow", String(clamped));
       if (labelEl) {
+        const potCount = appState.gardenPots ? appState.gardenPots.length : TOTAL_POTS;
         if (clamped < 45) {
           labelEl.textContent = "Preparing your planner and seed pouch...";
         } else if (clamped < 90) {
-          labelEl.textContent = "Setting up your 9 flower pots...";
+          labelEl.textContent = "Setting up your " + potCount + " flower pots...";
         } else if (clamped < 100) {
           labelEl.textContent = "Polishing your daily habit tracker...";
         } else {
@@ -3070,6 +5967,7 @@
     const appShell = document.getElementById("app-shell");
     if (!introScreen || !appShell) return;
 
+    renderProfileUi();
     appShell.hidden = true;
     introScreen.hidden = false;
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -3097,11 +5995,28 @@
       });
     }
 
-    // Section jump buttons on Home & Header Seed button
-    document.querySelectorAll("[data-section-jump]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const target = btn.getAttribute("data-section-jump");
+    // Section jump buttons & clickable progress cards on Home & Header Seed button
+    document.querySelectorAll("[data-section-jump]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        const target = el.getAttribute("data-section-jump");
         if (target) switchSection(target);
+      });
+      if (el.tagName !== "BUTTON" && el.tagName !== "A") {
+        el.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            const target = el.getAttribute("data-section-jump");
+            if (target) switchSection(target);
+          }
+        });
+      }
+    });
+
+    // Garden Shop category toggle (Seeds / Pots)
+    document.querySelectorAll("[data-shop-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeShopTab = btn.getAttribute("data-shop-tab") || "seeds";
+        renderGardenSection();
       });
     });
 
@@ -3113,6 +6028,8 @@
         renderPlannerSection();
       });
     });
+
+    renderCreateFormColorPickers();
 
     // Add Task form submission
     const taskForm = document.getElementById("task-form");
@@ -3144,8 +6061,11 @@
         }
 
         if (taskErrorEl) taskErrorEl.hidden = true;
-        addTask(title, category, dueDate || getTodayString(), appState.selectedTaskColor, customEmoji);
+        const added = addTask(title, category, dueDate || getTodayString(), pendingTaskColor, customEmoji);
+        if (!added) return;
 
+        pendingTaskColor = "theme";
+        renderCreateFormColorPickers();
         if (taskTitleInput) taskTitleInput.value = "";
         if (taskEmojiInput) taskEmojiInput.value = "";
       });
@@ -3155,28 +6075,13 @@
     const habitForm = document.getElementById("habit-form");
     const habitInput = document.getElementById("habit-input");
     const habitIconSelect = document.getElementById("habit-icon-select");
-    const habitEmojiField = document.getElementById("habit-emoji-field");
-    const habitEmojiInput = document.getElementById("habit-emoji-input");
     const habitErrorEl = document.getElementById("habit-error");
-
-    if (habitIconSelect && habitEmojiField) {
-      const syncHabitEmojiField = function () {
-        const isCustom = habitIconSelect.value === "custom";
-        habitEmojiField.hidden = !isCustom;
-        if (habitErrorEl) habitErrorEl.hidden = true;
-        if (isCustom && habitEmojiInput) {
-          habitEmojiInput.focus();
-        }
-      };
-      habitIconSelect.addEventListener("change", syncHabitEmojiField);
-    }
 
     if (habitForm) {
       habitForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const name = habitInput ? habitInput.value.trim() : "";
         const icon = habitIconSelect ? habitIconSelect.value : "star";
-        const customEmoji = habitEmojiInput ? habitEmojiInput.value.trim() : "";
 
         if (!name) {
           if (habitErrorEl) {
@@ -3187,20 +6092,13 @@
           return;
         }
 
-        if (icon === "custom" && !customEmoji) {
-          if (habitErrorEl) {
-            habitErrorEl.textContent = "Please enter a custom emoji for your habit icon.";
-            habitErrorEl.hidden = false;
-          }
-          if (habitEmojiInput) habitEmojiInput.focus();
-          return;
-        }
-
         if (habitErrorEl) habitErrorEl.hidden = true;
-        addHabit(name, icon, appState.selectedHabitColor, customEmoji);
+        const added = addHabit(name, icon, pendingHabitColor, "");
+        if (!added) return;
 
+        pendingHabitColor = "theme";
+        renderCreateFormColorPickers();
         if (habitInput) habitInput.value = "";
-        if (habitEmojiInput) habitEmojiInput.value = "";
       });
     }
 
@@ -3264,10 +6162,12 @@
           title,
           date || getTodayString(),
           mood,
-          appState.selectedJournalColor,
+          pendingJournalColor,
           body
         );
 
+        pendingJournalColor = "theme";
+        renderCreateFormColorPickers();
         if (journalTitleInput) journalTitleInput.value = "";
         if (journalEmojiInput) journalEmojiInput.value = "";
         if (journalBodyInput) journalBodyInput.value = "";
@@ -3301,29 +6201,35 @@
 
     if (calPrevYearBtn) {
       calPrevYearBtn.addEventListener("click", function () {
-        calendarViewYear -= 1;
+        calendarViewYear = Math.max(1900, calendarViewYear - 1);
         renderCalendarWidget();
       });
     }
 
     if (calNextYearBtn) {
       calNextYearBtn.addEventListener("click", function () {
-        calendarViewYear += 1;
+        calendarViewYear = Math.min(2199, calendarViewYear + 1);
         renderCalendarWidget();
       });
     }
 
     if (calMonthSelect) {
       calMonthSelect.addEventListener("change", function () {
-        calendarViewMonth = Number(calMonthSelect.value);
-        renderCalendarWidget();
+        const nextMonth = Number(calMonthSelect.value);
+        if (Number.isFinite(nextMonth) && nextMonth >= 0 && nextMonth <= 11) {
+          calendarViewMonth = nextMonth;
+          renderCalendarWidget();
+        }
       });
     }
 
     if (calYearSelect) {
       calYearSelect.addEventListener("change", function () {
-        calendarViewYear = Number(calYearSelect.value);
-        renderCalendarWidget();
+        const nextYear = Number(calYearSelect.value);
+        if (Number.isFinite(nextYear) && nextYear >= 1900 && nextYear <= 2199) {
+          calendarViewYear = nextYear;
+          renderCalendarWidget();
+        }
       });
     }
 
@@ -3372,10 +6278,308 @@
         }
 
         if (reminderErrorEl) reminderErrorEl.hidden = true;
-        addReminder(title, date || getTodayString(), category, emoji, appState.selectedReminderColor);
+        const added = addReminder(title, date || getTodayString(), category, emoji, pendingReminderColor);
+        if (!added) return;
 
+        pendingReminderColor = "theme";
+        renderCreateFormColorPickers();
         if (reminderTitleInput) reminderTitleInput.value = "";
         if (reminderEmojiInput) reminderEmojiInput.value = "";
+      });
+    }
+
+    // Add Expense form, monthly budget settings & filters
+    const expenseBudgetForm = document.getElementById("expense-budget-form");
+    const expenseBudgetMonthInput = document.getElementById("expense-budget-month");
+    const expenseCurrencySelect = document.getElementById("expense-currency-select");
+    const expenseBudgetInput = document.getElementById("expense-budget-input");
+    const expenseBudgetClearBtn = document.getElementById("expense-budget-clear-btn");
+    const expenseExtraForm = document.getElementById("expense-extra-form");
+    const expenseExtraInput = document.getElementById("expense-extra-input");
+    const expenseExtraClearBtn = document.getElementById("expense-extra-clear-btn");
+
+    if (expenseBudgetMonthInput) {
+      expenseBudgetMonthInput.value = selectedBudgetMonth;
+      expenseBudgetMonthInput.addEventListener("change", function () {
+        const picked = expenseBudgetMonthInput.value;
+        selectedBudgetMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(picked)
+          ? picked
+          : getTodayString().slice(0, 7);
+        renderExpensesSection();
+      });
+    }
+
+    if (expenseCurrencySelect) {
+      expenseCurrencySelect.addEventListener("change", function () {
+        appState.expenseCurrency = expenseCurrencySelect.value || "$";
+        saveState();
+        renderAll();
+      });
+    }
+
+    const saveMonthlyBudgetValue = function (monthKey, budgetVal) {
+      if (!appState.monthlyBudgets || typeof appState.monthlyBudgets !== "object") {
+        appState.monthlyBudgets = {};
+      }
+      const existingKeys = Object.keys(appState.monthlyBudgets);
+      if (
+        !Object.prototype.hasOwnProperty.call(appState.monthlyBudgets, monthKey) &&
+        existingKeys.length >= 60
+      ) {
+        existingKeys.sort();
+        delete appState.monthlyBudgets[existingKeys[0]];
+      }
+      appState.monthlyBudgets[monthKey] = budgetVal;
+      if (monthKey === getTodayString().slice(0, 7)) {
+        appState.monthlyBudget = budgetVal;
+      }
+    };
+
+    const saveMonthlyExtraValue = function (monthKey, extraVal) {
+      if (!appState.monthlyExtras || typeof appState.monthlyExtras !== "object") {
+        appState.monthlyExtras = {};
+      }
+      const existingKeys = Object.keys(appState.monthlyExtras);
+      if (
+        !Object.prototype.hasOwnProperty.call(appState.monthlyExtras, monthKey) &&
+        existingKeys.length >= 60
+      ) {
+        existingKeys.sort();
+        delete appState.monthlyExtras[existingKeys[0]];
+      }
+      appState.monthlyExtras[monthKey] = Math.min(1000000000, Math.max(0, extraVal));
+    };
+
+    if (expenseBudgetForm) {
+      expenseBudgetForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const monthKey =
+          expenseBudgetMonthInput && /^\d{4}-(0[1-9]|1[0-2])$/.test(expenseBudgetMonthInput.value)
+            ? expenseBudgetMonthInput.value
+            : selectedBudgetMonth || getTodayString().slice(0, 7);
+        selectedBudgetMonth = monthKey;
+
+        const rawBudget = expenseBudgetInput ? parseFloat(expenseBudgetInput.value) : 0;
+        const cleanBudget = !Number.isNaN(rawBudget) && rawBudget > 0 ? Math.min(rawBudget, 1000000000) : 0;
+        saveMonthlyBudgetValue(monthKey, cleanBudget);
+        if (expenseCurrencySelect) {
+          appState.expenseCurrency = expenseCurrencySelect.value || "$";
+        }
+        saveState();
+        renderAll();
+        showMessage(
+          cleanBudget > 0
+            ? "Set " + formatMonthLabel(monthKey) + " budget to " + formatCurrency(cleanBudget) + "."
+            : "Monthly budget turned off for " + formatMonthLabel(monthKey) + ".",
+          false
+        );
+      });
+    }
+
+    if (expenseBudgetClearBtn) {
+      expenseBudgetClearBtn.addEventListener("click", function () {
+        const monthKey = selectedBudgetMonth || getTodayString().slice(0, 7);
+        saveMonthlyBudgetValue(monthKey, 0);
+        if (expenseBudgetInput) expenseBudgetInput.value = "";
+        saveState();
+        renderAll();
+        showMessage("Monthly budget turned off for " + formatMonthLabel(monthKey) + ".", false);
+      });
+    }
+
+    if (expenseExtraForm) {
+      expenseExtraForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const monthKey =
+          expenseBudgetMonthInput && /^\d{4}-(0[1-9]|1[0-2])$/.test(expenseBudgetMonthInput.value)
+            ? expenseBudgetMonthInput.value
+            : selectedBudgetMonth || getTodayString().slice(0, 7);
+        selectedBudgetMonth = monthKey;
+        const rawAdd = expenseExtraInput ? parseFloat(expenseExtraInput.value) : NaN;
+        const addVal = Math.round(rawAdd * 100) / 100;
+        if (!Number.isFinite(addVal) || addVal <= 0 || addVal > 1000000000) {
+          showMessage("Please enter a valid extra amount greater than 0.", true);
+          if (expenseExtraInput) expenseExtraInput.focus();
+          return;
+        }
+        const currentExtra = getMonthlyExtraForMonth(monthKey);
+        const nextExtra = Math.min(1000000000, Number((currentExtra + addVal).toFixed(2)));
+        saveMonthlyExtraValue(monthKey, nextExtra);
+        if (expenseExtraInput) expenseExtraInput.value = "";
+        saveState();
+        renderAll();
+        showMessage(
+          "Added " +
+            formatCurrency(addVal) +
+            " extra to " +
+            formatMonthLabel(monthKey) +
+            " (extra total: " +
+            formatCurrency(nextExtra) +
+            ").",
+          false
+        );
+      });
+    }
+
+    if (expenseExtraClearBtn) {
+      expenseExtraClearBtn.addEventListener("click", function () {
+        const monthKey = selectedBudgetMonth || getTodayString().slice(0, 7);
+        saveMonthlyExtraValue(monthKey, 0);
+        saveState();
+        renderAll();
+        showMessage("Cleared extra allowance for " + formatMonthLabel(monthKey) + ".", false);
+      });
+    }
+
+    const expenseForm = document.getElementById("expense-form");
+    const expenseTitleInput = document.getElementById("expense-title");
+    const expenseAmountInput = document.getElementById("expense-amount");
+    const expenseCategoryInput = document.getElementById("expense-category");
+    const expenseDateInput = document.getElementById("expense-date");
+    const expenseErrorEl = document.getElementById("expense-error");
+
+    if (expenseDateInput && !expenseDateInput.value) {
+      expenseDateInput.value = getTodayString();
+    }
+
+    if (expenseForm) {
+      expenseForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const title = expenseTitleInput ? expenseTitleInput.value.trim() : "";
+        const rawAmount = expenseAmountInput ? parseFloat(expenseAmountInput.value) : NaN;
+        const cleanAmount = Math.round(rawAmount * 100) / 100;
+        const category = expenseCategoryInput ? expenseCategoryInput.value : "Other";
+        const date = expenseDateInput ? expenseDateInput.value : getTodayString();
+
+        if (!title) {
+          if (expenseErrorEl) {
+            expenseErrorEl.textContent = "Please enter what you spent on.";
+            expenseErrorEl.hidden = false;
+          }
+          if (expenseTitleInput) expenseTitleInput.focus();
+          return;
+        }
+
+        if (!Number.isFinite(cleanAmount) || cleanAmount <= 0 || cleanAmount > 1000000000) {
+          if (expenseErrorEl) {
+            expenseErrorEl.textContent = "Please enter a valid amount greater than 0.";
+            expenseErrorEl.hidden = false;
+          }
+          if (expenseAmountInput) expenseAmountInput.focus();
+          return;
+        }
+
+        if (expenseErrorEl) expenseErrorEl.hidden = true;
+        const added = addExpense(title, cleanAmount, category, date || getTodayString());
+        if (!added) return;
+
+        if (expenseTitleInput) expenseTitleInput.value = "";
+        if (expenseAmountInput) expenseAmountInput.value = "";
+      });
+    }
+
+    // Savings goal edit & quick save/withdraw handlers
+    const savingsEditGoalBtn = document.getElementById("savings-edit-goal-btn");
+    const savingsGoalForm = document.getElementById("savings-goal-form");
+    const savingsGoalNameInput = document.getElementById("savings-goal-name-input");
+    const savingsGoalTargetInput = document.getElementById("savings-goal-target-input");
+    const savingsAddForm = document.getElementById("savings-add-form");
+    const savingsAmountInput = document.getElementById("savings-amount-input");
+    const savingsNoteInput = document.getElementById("savings-note-input");
+    const savingsWithdrawBtn = document.getElementById("savings-withdraw-btn");
+    const savingsErrorEl = document.getElementById("savings-error");
+
+    if (savingsEditGoalBtn) {
+      savingsEditGoalBtn.addEventListener("click", function () {
+        editingSavingsGoal = !editingSavingsGoal;
+        renderSavingsGoalCard();
+        if (editingSavingsGoal && savingsGoalNameInput) {
+          savingsGoalNameInput.focus();
+        }
+      });
+    }
+
+    if (savingsGoalForm) {
+      savingsGoalForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const goalName = savingsGoalNameInput ? savingsGoalNameInput.value.trim() : "";
+        const targetVal = savingsGoalTargetInput ? parseFloat(savingsGoalTargetInput.value) : NaN;
+        if (!goalName) {
+          if (savingsErrorEl) {
+            savingsErrorEl.textContent = "Please enter a name for your savings goal.";
+            savingsErrorEl.hidden = false;
+          }
+          if (savingsGoalNameInput) savingsGoalNameInput.focus();
+          return;
+        }
+        if (!Number.isFinite(targetVal) || targetVal <= 0 || targetVal > 1000000000) {
+          if (savingsErrorEl) {
+            savingsErrorEl.textContent = "Please enter a valid savings target greater than 0.";
+            savingsErrorEl.hidden = false;
+          }
+          if (savingsGoalTargetInput) savingsGoalTargetInput.focus();
+          return;
+        }
+        if (savingsErrorEl) savingsErrorEl.hidden = true;
+        updateSavingsGoal(goalName, targetVal);
+      });
+    }
+
+    const handleSavingsSubmit = function (isWithdraw) {
+      const rawAmt = savingsAmountInput ? parseFloat(savingsAmountInput.value) : NaN;
+      const cleanAmt = Math.round(rawAmt * 100) / 100;
+      const note = savingsNoteInput ? savingsNoteInput.value.trim() : "";
+      if (!Number.isFinite(cleanAmt) || cleanAmt <= 0 || cleanAmt > 1000000000) {
+        if (savingsErrorEl) {
+          savingsErrorEl.textContent = "Please enter a valid savings amount greater than 0.";
+          savingsErrorEl.hidden = false;
+        }
+        if (savingsAmountInput) savingsAmountInput.focus();
+        return;
+      }
+      const currentSaved = Number(appState.savingsGoal && appState.savingsGoal.current) || 0;
+      if (isWithdraw && currentSaved <= 0) {
+        if (savingsErrorEl) {
+          savingsErrorEl.textContent = "Your savings balance is already " + formatCurrency(0) + ".";
+          savingsErrorEl.hidden = false;
+        }
+        if (savingsAmountInput) savingsAmountInput.focus();
+        return;
+      }
+      if (savingsErrorEl) savingsErrorEl.hidden = true;
+      const saved = addSavingsTransaction(cleanAmt, note, isWithdraw);
+      if (!saved) return;
+      if (savingsAmountInput) savingsAmountInput.value = "";
+      if (savingsNoteInput) savingsNoteInput.value = "";
+    };
+
+    if (savingsAddForm) {
+      savingsAddForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        handleSavingsSubmit(false);
+      });
+    }
+
+    if (savingsWithdrawBtn) {
+      savingsWithdrawBtn.addEventListener("click", function () {
+        handleSavingsSubmit(true);
+      });
+    }
+
+    document.querySelectorAll("[data-expense-filter]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        appState.expenseFilter = btn.getAttribute("data-expense-filter") || "all";
+        saveState();
+        renderExpensesSection();
+      });
+    });
+
+    const expenseCategoryFilter = document.getElementById("expense-category-filter");
+    if (expenseCategoryFilter) {
+      expenseCategoryFilter.addEventListener("change", function () {
+        appState.expenseCategoryFilter = expenseCategoryFilter.value || "all";
+        saveState();
+        renderExpensesSection();
       });
     }
 
@@ -3394,6 +6598,357 @@
     const showIntroBtn = document.getElementById("show-intro-btn");
     if (showIntroBtn) {
       showIntroBtn.addEventListener("click", openIntroScreen);
+    }
+
+    // Google Sign-In & Sign-Out buttons (intro + header)
+    const handleGoogleSignIn = function () {
+      if (!window.sunseedFirebase) {
+        showMessage("Google Sign-In is still initializing. Please try again in a moment.", true);
+        return;
+      }
+      window.sunseedFirebase
+        .signInWithGoogle()
+        .then(function (profile) {
+          if (profile) {
+            showMessage("Welcome, " + (profile.displayName || "Friend") + "! Synced with Google.", false);
+          }
+        })
+        .catch(function (err) {
+          const code = err && err.code ? String(err.code) : "";
+          if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+            showMessage("Google sign-in was cancelled.", true, 5000);
+          } else if (code === "auth/popup-blocked") {
+            showMessage("Sign-in popup was blocked by your browser. Allow popups for this site and try again.", true, 7000);
+          } else if (code === "auth/unauthorized-domain") {
+            showMessage("This app domain must be added to Firebase Authentication Authorized Domains in Firebase Console.", true, 7000);
+          } else if (code === "auth/network-request-failed") {
+            showMessage("Network error during Google sign-in. Check your connection and try again.", true, 6000);
+          } else {
+            showMessage("Could not sign in with Google right now. Please allow popups/cookies and try again.", true, 6000);
+          }
+        });
+    };
+
+    const handleGoogleSignOut = function () {
+      if (!window.sunseedFirebase) return;
+      window.sunseedFirebase
+        .signOutUser()
+        .then(function () {
+          showMessage("Signed out. Switched back to local browser mode.", false);
+        })
+        .catch(function () {
+          showMessage("Could not sign out right now. Please try again.", true);
+        });
+    };
+
+    const introGoogleBtn = document.getElementById("intro-google-btn");
+    if (introGoogleBtn) introGoogleBtn.addEventListener("click", handleGoogleSignIn);
+
+    const headerGoogleLoginBtn = document.getElementById("header-google-login-btn");
+    if (headerGoogleLoginBtn) headerGoogleLoginBtn.addEventListener("click", handleGoogleSignIn);
+
+    const introSignOutBtn = document.getElementById("intro-signout-btn");
+    if (introSignOutBtn) introSignOutBtn.addEventListener("click", handleGoogleSignOut);
+
+    const profileGoogleSignInBtn = document.getElementById("profile-google-signin-btn");
+    if (profileGoogleSignInBtn) profileGoogleSignInBtn.addEventListener("click", handleGoogleSignIn);
+
+    const profileGoogleSignOutBtn = document.getElementById("profile-google-signout-btn");
+    if (profileGoogleSignOutBtn) profileGoogleSignOutBtn.addEventListener("click", handleGoogleSignOut);
+
+    // Garden Shop & Collection Book top-right buttons & modals
+    const openGardenShopBtn = document.getElementById("open-garden-shop-btn");
+    const gardenShopModal = document.getElementById("garden-shop-modal");
+    const gardenShopCloseBtn = document.getElementById("garden-shop-close-btn");
+    const openCollectionBookBtn = document.getElementById("open-collection-book-btn");
+    const collectionBookModal = document.getElementById("collection-book-modal");
+    const collectionBookCloseBtn = document.getElementById("collection-book-close-btn");
+    const saveFlowerModal = document.getElementById("save-flower-modal");
+    const saveFlowerCloseBtn = document.getElementById("save-flower-close-btn");
+    const saveFlowerCancelBtn = document.getElementById("save-flower-cancel-btn");
+    const saveFlowerForm = document.getElementById("save-flower-form");
+
+    if (openGardenShopBtn) {
+      openGardenShopBtn.addEventListener("click", openGardenShopModal);
+    }
+
+    if (gardenShopCloseBtn) {
+      gardenShopCloseBtn.addEventListener("click", closeGardenShopModal);
+    }
+
+    if (gardenShopModal) {
+      gardenShopModal.addEventListener("click", function (event) {
+        if (event.target === gardenShopModal) {
+          closeGardenShopModal();
+        }
+      });
+    }
+
+    if (openCollectionBookBtn) {
+      openCollectionBookBtn.addEventListener("click", openCollectionBookModal);
+    }
+
+    if (collectionBookCloseBtn) {
+      collectionBookCloseBtn.addEventListener("click", closeCollectionBookModal);
+    }
+
+    if (collectionBookModal) {
+      collectionBookModal.addEventListener("click", function (event) {
+        if (event.target === collectionBookModal) {
+          closeCollectionBookModal();
+        }
+      });
+    }
+
+    if (saveFlowerCloseBtn) {
+      saveFlowerCloseBtn.addEventListener("click", closeSaveFlowerModal);
+    }
+
+    if (saveFlowerCancelBtn) {
+      saveFlowerCancelBtn.addEventListener("click", closeSaveFlowerModal);
+    }
+
+    if (saveFlowerModal) {
+      saveFlowerModal.addEventListener("click", function (event) {
+        if (event.target === saveFlowerModal) {
+          closeSaveFlowerModal();
+        }
+      });
+    }
+
+    if (saveFlowerForm) {
+      saveFlowerForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (pendingBookPotIndex === null) return;
+        const nameInput = document.getElementById("save-flower-name-input");
+        const noteInput = document.getElementById("save-flower-note-input");
+        saveFlowerToBook(
+          pendingBookPotIndex,
+          nameInput ? nameInput.value : "",
+          noteInput ? noteInput.value : ""
+        );
+      });
+    }
+
+    // Profile customization, Showcase Titles & Title Unlocked modals
+    const headerProfileBtn = document.getElementById("header-profile-btn");
+    const homeTitleBadgeBtn = document.getElementById("home-profile-tagline");
+    const profileModal = document.getElementById("profile-modal");
+    const profileModalCloseBtn = document.getElementById("profile-modal-close-btn");
+    const openTitlesModalBtn = document.getElementById("open-titles-modal-btn");
+    const titlesModal = document.getElementById("titles-modal");
+    const titlesModalCloseBtn = document.getElementById("titles-modal-close-btn");
+    const titlesModalDoneBtn = document.getElementById("titles-modal-done-btn");
+    const titleUnlockModal = document.getElementById("title-unlock-modal");
+    const titleUnlockCloseBtn = document.getElementById("title-unlock-close-btn");
+    const titleUnlockEquipBtn = document.getElementById("title-unlock-equip-btn");
+    const titleUnlockViewAllBtn = document.getElementById("title-unlock-view-all-btn");
+    const profileForm = document.getElementById("profile-form");
+    const profileNicknameInput = document.getElementById("profile-nickname-input");
+    const profileBioInput = document.getElementById("profile-bio-input");
+    const profileEmojiInput = document.getElementById("profile-emoji-input");
+
+    if (headerProfileBtn) {
+      headerProfileBtn.addEventListener("click", openProfileModal);
+    }
+
+    if (homeTitleBadgeBtn) {
+      homeTitleBadgeBtn.addEventListener("click", openTitlesModal);
+    }
+
+    if (openTitlesModalBtn) {
+      openTitlesModalBtn.addEventListener("click", openTitlesModal);
+    }
+
+    if (titlesModalCloseBtn) {
+      titlesModalCloseBtn.addEventListener("click", closeTitlesModal);
+    }
+
+    if (titlesModalDoneBtn) {
+      titlesModalDoneBtn.addEventListener("click", closeTitlesModal);
+    }
+
+    if (titlesModal) {
+      titlesModal.addEventListener("click", function (event) {
+        if (event.target === titlesModal) {
+          closeTitlesModal();
+        }
+      });
+    }
+
+    if (titleUnlockCloseBtn) {
+      titleUnlockCloseBtn.addEventListener("click", closeTitleUnlockModal);
+    }
+
+    if (titleUnlockModal) {
+      titleUnlockModal.addEventListener("click", function (event) {
+        if (event.target === titleUnlockModal) {
+          closeTitleUnlockModal();
+        }
+      });
+    }
+
+    if (titleUnlockEquipBtn) {
+      titleUnlockEquipBtn.addEventListener("click", function () {
+        if (!pendingUnlockSelectionId) {
+          closeTitleUnlockModal();
+          return;
+        }
+        const match = getAchievementProgressList().find(function (item) {
+          return item.id === pendingUnlockSelectionId && item.unlocked;
+        });
+        if (match) {
+          if (!appState.profile || typeof appState.profile !== "object") {
+            appState.profile = getSafeProfile();
+          }
+          appState.profile.selectedTitleId = match.id;
+          appState.profile.tagline = match.displayLabel.slice(0, 40);
+          if (draftProfile) {
+            draftProfile.selectedTitleId = match.id;
+            draftProfile.tagline = match.displayLabel.slice(0, 40);
+          }
+          saveState();
+          renderAll();
+          showMessage('Equipped "' + match.displayLabel + '" as your showcase title!', false);
+        }
+        closeTitleUnlockModal();
+      });
+    }
+
+    if (titleUnlockViewAllBtn) {
+      titleUnlockViewAllBtn.addEventListener("click", function () {
+        closeTitleUnlockModal();
+        openTitlesModal();
+      });
+    }
+
+    if (profileModalCloseBtn) {
+      profileModalCloseBtn.addEventListener("click", closeProfileModal);
+    }
+
+    if (profileModal) {
+      profileModal.addEventListener("click", function (event) {
+        if (event.target === profileModal) {
+          closeProfileModal();
+        }
+      });
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        if (titleUnlockModal && !titleUnlockModal.hidden) {
+          closeTitleUnlockModal();
+          return;
+        }
+        if (titlesModal && !titlesModal.hidden) {
+          closeTitlesModal();
+          return;
+        }
+        if (saveFlowerModal && !saveFlowerModal.hidden) {
+          closeSaveFlowerModal();
+          return;
+        }
+        if (collectionBookModal && !collectionBookModal.hidden) {
+          closeCollectionBookModal();
+          return;
+        }
+        if (gardenShopModal && !gardenShopModal.hidden) {
+          closeGardenShopModal();
+          return;
+        }
+        if (profileModal && !profileModal.hidden) {
+          closeProfileModal();
+        }
+      }
+    });
+
+    document.querySelectorAll("[data-avatar-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!draftProfile) draftProfile = getSafeProfile();
+        const mode = btn.getAttribute("data-avatar-mode") || "pixel";
+        draftProfile.avatarMode = mode;
+        renderProfilePreview(draftProfile);
+        renderProfileModalControls(draftProfile);
+      });
+    });
+
+    [profileNicknameInput, profileBioInput, profileEmojiInput].forEach(function (inputEl) {
+      if (!inputEl) return;
+      inputEl.addEventListener("input", function () {
+        if (!draftProfile) draftProfile = getSafeProfile();
+        draftProfile.nickname = profileNicknameInput ? profileNicknameInput.value.slice(0, 40) : "";
+        draftProfile.bio = profileBioInput ? profileBioInput.value.slice(0, 100) : "";
+        draftProfile.customEmoji = profileEmojiInput ? profileEmojiInput.value.slice(0, 16) : "🌻";
+        renderProfilePreview(draftProfile);
+      });
+    });
+
+    const profileImageInput = document.getElementById("profile-image-input");
+    const profileUploadBtn = document.getElementById("profile-upload-btn");
+    const profileClearImageBtn = document.getElementById("profile-clear-image-btn");
+
+    if (profileUploadBtn && profileImageInput) {
+      profileUploadBtn.addEventListener("click", function () {
+        profileImageInput.click();
+      });
+    }
+
+    if (profileImageInput) {
+      profileImageInput.addEventListener("change", function () {
+        const file = profileImageInput.files && profileImageInput.files[0];
+        if (!file) return;
+        compressProfileImageFile(file)
+          .then(function (dataUrl) {
+            if (!draftProfile) draftProfile = getSafeProfile();
+            draftProfile.customImage = dataUrl;
+            draftProfile.avatarMode = "upload";
+            renderProfilePreview(draftProfile);
+            renderProfileModalControls(draftProfile);
+          })
+          .catch(function (err) {
+            showMessage(err && err.message ? err.message : "Could not load that image.", true);
+          })
+          .finally(function () {
+            profileImageInput.value = "";
+          });
+      });
+    }
+
+    if (profileClearImageBtn) {
+      profileClearImageBtn.addEventListener("click", function () {
+        if (!draftProfile) draftProfile = getSafeProfile();
+        draftProfile.customImage = "";
+        draftProfile.avatarMode = currentAuthUser && currentAuthUser.photoURL ? "google" : "pixel";
+        renderProfilePreview(draftProfile);
+        renderProfileModalControls(draftProfile);
+      });
+    }
+
+    if (profileForm) {
+      profileForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const base = draftProfile || getSafeProfile();
+        const chosenTheme = base.accentColor || "pink";
+        const equippedTitle = getTitleDisplayForProfile(base);
+        const safeTitleId = equippedTitle ? base.selectedTitleId : "";
+        appState.pageTheme = chosenTheme;
+        appState.profile = {
+          nickname: (profileNicknameInput ? profileNicknameInput.value : base.nickname).trim().slice(0, 40),
+          tagline: equippedTitle.slice(0, 40),
+          bio: (profileBioInput ? profileBioInput.value : base.bio).trim().slice(0, 100),
+          avatarMode: getEffectiveAvatarMode(base),
+          pixelAvatarId: base.pixelAvatarId || "sunflower",
+          customEmoji: ((profileEmojiInput ? profileEmojiInput.value : base.customEmoji).trim() || "🌻").slice(0, 16),
+          customImage: base.customImage || "",
+          accentColor: chosenTheme,
+          selectedTitleId: safeTitleId
+        };
+        saveState();
+        closeProfileModal();
+        renderAll();
+        triggerPetalConfetti(16);
+        showMessage("Saved your profile and theme!", false);
+      });
     }
 
     // Reset sample data button (two-click inline confirmation)
@@ -3418,11 +6973,23 @@
         editingHabitId = null;
         editingJournalId = null;
         editingReminderId = null;
+        editingExpenseId = null;
+        editingSavingsGoal = false;
+        pendingBookPotIndex = null;
+        editingBookEntryId = null;
+        pendingTaskColor = "theme";
+        pendingHabitColor = "theme";
+        pendingJournalColor = "theme";
+        pendingReminderColor = "theme";
+        renderCreateFormColorPickers();
+        selectedBudgetMonth = getTodayString().slice(0, 7);
+        collapsedExpenseDays = {};
         const now = new Date();
         calendarViewYear = now.getFullYear();
         calendarViewMonth = now.getMonth();
         selectedCalendarDate = getTodayString();
         appState = createDefaultState();
+        syncKnownAchievements();
         saveState();
         renderAll();
         detectLocalWeather(false);
@@ -3431,14 +6998,80 @@
     }
   }
 
+  let hasBoundFirebaseBridge = false;
+
+  function initFirebaseAuthBridge() {
+    if (hasBoundFirebaseBridge || !window.sunseedFirebase) return;
+    hasBoundFirebaseBridge = true;
+    window.sunseedFirebase.initAuthSync({
+      getLocalState: function () {
+        return appState;
+      },
+      onUserChanged: function (profile) {
+        currentAuthUser = profile;
+        if (!profile) {
+          hasHydratedFromCloud = false;
+        }
+        renderAuthUi();
+      },
+      onCloudState: function (cloudState) {
+        hasHydratedFromCloud = true;
+        appState = normalizeState(cloudState);
+        syncKnownAchievements();
+        saveState(true);
+        renderAll();
+      },
+      onCloudReady: function () {
+        hasHydratedFromCloud = true;
+      },
+      onAuthError: function (rawMsg) {
+        const lower = String(rawMsg || "").toLowerCase();
+        if (lower.includes("quota exceeded")) {
+          showMessage("Daily cloud database quota reached (resets tomorrow); using your local copy.", true, 7000);
+        } else if (lower.includes("emailverified\":false")) {
+          showMessage("Please verify your Google account email to enable cloud sync. Using local copy.", true, 7000);
+        } else if (lower.includes("offline") || lower.includes("unavailable")) {
+          showMessage("You appear to be offline; using your local copy.", true, 6000);
+        } else if (lower.includes("permission")) {
+          showMessage("Cloud sync could not access your account record. Try signing out and back in.", true, 7000);
+        } else {
+          showMessage("Could not sync account data from cloud. Using local copy.", true, 6000);
+        }
+      },
+      onSyncError: function (rawMsg) {
+        const lower = String(rawMsg || "").toLowerCase();
+        if (lower.includes("quota exceeded")) {
+          showMessage("Saved locally. Daily cloud database quota was reached and resets tomorrow.", true, 7000);
+        } else if (lower.includes("emailverified\":false")) {
+          showMessage("Saved locally. Please verify your Google account email to sync to cloud.", true, 7000);
+        } else if (lower.includes("permission")) {
+          showMessage("Saved locally, but cloud sync lacked permission. Try signing out and back in.", true, 7000);
+        } else if (lower.includes("offline") || lower.includes("unavailable")) {
+          showMessage("Saved locally. You appear to be offline right now.", true, 6000);
+        } else {
+          showMessage("Saved locally, but cloud sync encountered an error.", true, 6000);
+        }
+      }
+    });
+  }
+
+  window.addEventListener("sunseed:firebase-ready", initFirebaseAuthBridge);
+
   // --------------------------------------------------------------------------
   // 10. Initialize App on DOM Ready
   // --------------------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", function () {
-    populateStaticPixelArt();
-    bindEventListeners();
-    switchSection(activeSection);
-    startIntroLoadingAnimation();
-    detectLocalWeather(false);
+    try {
+      syncKnownAchievements();
+      populateStaticPixelArt();
+      bindEventListeners();
+      initFirebaseAuthBridge();
+      switchSection(activeSection);
+      startIntroLoadingAnimation();
+      detectLocalWeather(false);
+    } catch (err) {
+      console.error("Sunseed initialization error:", err);
+      showMessage("Recovered from a startup data issue using safe defaults.", true, 6000);
+    }
   });
 })();

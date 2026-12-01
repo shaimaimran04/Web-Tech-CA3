@@ -16,6 +16,7 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="style.css" />
+    <script type="module" src="/src/firebaseBridge.ts"></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -24,9 +25,10 @@
         <div class="intro-hero">
           <div class="intro-art-frame" id="intro-hero-art" aria-hidden="true"></div>
           <div class="intro-heading-wrap">
-            <h1 id="intro-title">Sunseed</h1>
-            <p class="intro-tagline">
-              A cozy pastel pixel-art productivity planner, daily journal, and virtual flower garden.
+            <p class="eyebrow-text">Sunseed</p>
+            <h1 id="intro-title">Welcome!</h1>
+            <p class="intro-tagline" id="intro-welcome-subtitle">
+              Your cozy daily planner, habit tracker, and virtual garden.
             </p>
           </div>
         </div>
@@ -49,59 +51,19 @@
           </div>
         </div>
 
-        <div class="intro-features-block">
-          <h2 class="intro-section-label">What You Can Do Inside</h2>
-          <div class="intro-feature-grid">
-            <article class="intro-feature-item pastel-pink">
-              <div class="intro-feature-icon" id="intro-icon-planner" aria-hidden="true"></div>
-              <div class="intro-feature-copy">
-                <h3>Plan &amp; Customize Tasks</h3>
-                <p>
-                  Organize tasks with categories, due dates, pastel colors, and custom emojis.
-                  Earn <strong>+5 seeds</strong> the first time you finish a task.
-                </p>
-              </div>
-            </article>
-
-            <article class="intro-feature-item pastel-sage">
-              <div class="intro-feature-icon" id="intro-icon-garden" aria-hidden="true"></div>
-              <div class="intro-feature-copy">
-                <h3>Grow 9 Flower Pots</h3>
-                <p>
-                  Buy daisies, tulips, sunflowers, pastel lilies, and cherry blossoms in the Seed
-                  Shop and water them to Full Bloom.
-                </p>
-              </div>
-            </article>
-
-            <article class="intro-feature-item pastel-lavender">
-              <div class="intro-feature-icon" id="intro-icon-habits" aria-hidden="true"></div>
-              <div class="intro-feature-copy">
-                <h3>Track Daily Habits</h3>
-                <p>
-                  Check off daily routines with pixel icons or custom emojis, and celebrate wins
-                  with flower petal confetti.
-                </p>
-              </div>
-            </article>
-
-            <article class="intro-feature-item pastel-cream">
-              <div class="intro-feature-icon" id="intro-icon-journal" aria-hidden="true"></div>
-              <div class="intro-feature-copy">
-                <h3>Write in Your Journal</h3>
-                <p>
-                  Save daily reflections, moods, and small wins with pastel entry cards—saved
-                  automatically in your browser.
-                </p>
-              </div>
-            </article>
-          </div>
-        </div>
-
         <div class="intro-footer-cta">
           <button type="button" class="btn btn-primary intro-enter-btn" id="enter-app-btn">
             Enter Sunseed
           </button>
+          <button type="button" class="btn btn-outline google-signin-btn" id="intro-google-btn">
+            <span class="google-g-badge" aria-hidden="true">G</span>
+            <span>Sign in with Google</span>
+          </button>
+        </div>
+
+        <div class="intro-signedin-row" id="intro-signedin-row" hidden>
+          <span id="intro-signedin-name">Signed in</span>
+          <button type="button" class="btn-text" id="intro-signout-btn">Sign out</button>
         </div>
       </div>
     </section>
@@ -130,18 +92,40 @@
           <button type="button" class="nav-btn" data-section="journal">
             Journal
           </button>
+          <button type="button" class="nav-btn" data-section="expenses">
+            Expenses
+          </button>
         </nav>
 
-        <button
-          type="button"
-          class="seed-counter-btn"
-          data-section-jump="garden"
-          title="Go to Garden to spend seeds"
-        >
-          <span class="seed-icon-slot" id="header-seed-icon" aria-hidden="true"></span>
-          <span class="seed-counter-label">Seeds:</span>
-          <strong class="tabular-num" id="header-seed-count">10</strong>
-        </button>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="seed-counter-btn"
+            data-section-jump="garden"
+            title="Go to Garden to spend seeds"
+          >
+            <span class="seed-icon-slot" id="header-seed-icon" aria-hidden="true"></span>
+            <span class="seed-counter-label">Seeds:</span>
+            <strong class="tabular-num" id="header-seed-count">10</strong>
+          </button>
+
+          <button type="button" class="btn btn-small btn-outline google-signin-btn" id="header-google-login-btn">
+            <span class="google-g-badge" aria-hidden="true">G</span>
+            <span>Sign in</span>
+          </button>
+
+          <button
+            type="button"
+            class="profile-avatar-btn"
+            id="header-profile-btn"
+            aria-label="Customize profile"
+            title="Customize your profile"
+          >
+            <img class="profile-avatar-img" id="header-profile-img" alt="" hidden />
+            <span class="profile-avatar-pixel" id="header-profile-pixel" aria-hidden="true"></span>
+            <span class="profile-avatar-emoji" id="header-profile-emoji" hidden>🌻</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -156,14 +140,20 @@
           <div class="hero-main">
             <div class="hero-text">
               <p class="eyebrow-text" id="home-date">Loading date...</p>
-              <h1 id="home-heading">Today's Overview</h1>
-              <div class="theme-picker-row">
-                <span class="muted-text">Page Theme:</span>
-                <div id="page-theme-picker" class="swatch-group" role="group" aria-label="Customize page theme"></div>
+              <div class="home-title-row">
+                <h1 id="home-heading">Today's Overview</h1>
+                <button
+                  type="button"
+                  class="home-profile-tagline home-profile-tagline-btn"
+                  id="home-profile-tagline"
+                  title="Choose showcase title"
+                  hidden
+                ></button>
               </div>
+              <p class="muted-text home-profile-bio" id="home-profile-bio" hidden></p>
             </div>
 
-            <div class="hero-weather-box pastel-sky" id="weather-card" aria-live="polite">
+            <div class="hero-weather-box" id="weather-card" aria-live="polite">
               <div class="weather-art-frame" id="weather-pixel-art" aria-hidden="true"></div>
               <div class="weather-info">
                 <div class="weather-temp-row">
@@ -196,14 +186,7 @@
         <div class="home-workspace-grid">
           <article class="card calendar-card" id="calendar-card">
             <div class="calendar-top-header">
-              <div>
-                <h2>Calendar &amp; Important Dates</h2>
-                <p class="muted-text">Click a date to view or add reminders</p>
-              </div>
-              <div class="inline-color-row">
-                <span class="muted-text">Color:</span>
-                <div id="calendar-color-picker" class="swatch-group" role="group" aria-label="Customize calendar card color"></div>
-              </div>
+              <h2>Calendar &amp; Important Dates</h2>
             </div>
 
             <div class="calendar-nav-row">
@@ -314,9 +297,9 @@
                   </select>
                 </div>
 
-                <div class="form-field">
+                <div class="form-field form-field-color">
                   <span class="field-label-text">Color</span>
-                  <div id="reminder-color-picker" class="swatch-group" role="group" aria-label="Choose reminder color"></div>
+                  <div id="reminder-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose reminder color"></div>
                 </div>
 
                 <div class="form-submit-wrap">
@@ -330,26 +313,28 @@
           <div class="home-right-column">
             <article class="card overview-card">
               <div class="section-row-header">
-                <div>
-                  <h2>Up Next Today</h2>
-                  <p class="muted-text">Check off a task right here to earn +5 seeds</p>
-                </div>
+                <h2>Up Next Today</h2>
                 <button type="button" class="btn btn-small btn-secondary" data-section-jump="planner">
-                  Manage in Planner
+                  Planner
                 </button>
               </div>
               <ul class="overview-task-list" id="home-task-preview"></ul>
             </article>
 
             <div class="summary-grid">
-              <article class="card summary-card card-sage">
+              <article
+                class="card summary-card summary-card-clickable card-themed"
+                data-section-jump="planner"
+                role="button"
+                tabindex="0"
+                aria-label="Open Tasks in Planner"
+              >
                 <div class="summary-card-top">
                   <h2>Tasks</h2>
                   <span class="mini-pixel-slot" id="home-task-art" aria-hidden="true"></span>
                 </div>
-                <p class="big-stat tabular-num" id="home-task-ratio">0 / 0 Done</p>
                 <div
-                  class="progress-track"
+                  class="progress-track progress-track-lg"
                   role="progressbar"
                   aria-label="Daily task completion"
                   aria-valuemin="0"
@@ -359,20 +344,21 @@
                 >
                   <div class="progress-fill" id="home-progress-fill" style="width: 0%"></div>
                 </div>
-                <p class="muted-text tabular-num" id="home-progress-text">0% completed</p>
-                <button type="button" class="btn btn-small btn-outline summary-card-cta" data-section-jump="planner">
-                  Open Planner
-                </button>
               </article>
 
-              <article class="card summary-card card-pink">
+              <article
+                class="card summary-card summary-card-clickable card-themed"
+                data-section-jump="garden"
+                role="button"
+                tabindex="0"
+                aria-label="Open Garden"
+              >
                 <div class="summary-card-top">
                   <h2>Garden</h2>
                   <span class="mini-pixel-slot" id="home-seed-art" aria-hidden="true"></span>
                 </div>
-                <p class="big-stat tabular-num" id="home-seeds">10 Seeds</p>
                 <div
-                  class="progress-track"
+                  class="progress-track progress-track-lg"
                   role="progressbar"
                   aria-label="Garden pots blooming"
                   aria-valuemin="0"
@@ -380,24 +366,23 @@
                   aria-valuenow="0"
                   id="home-garden-progress-track"
                 >
-                  <div class="progress-fill progress-fill-pink" id="home-garden-progress-fill" style="width: 0%"></div>
+                  <div class="progress-fill" id="home-garden-progress-fill" style="width: 0%"></div>
                 </div>
-                <p class="muted-text tabular-num" id="home-garden-summary">
-                  0 / 9 blooming · 0 growing
-                </p>
-                <button type="button" class="btn btn-small btn-outline summary-card-cta" data-section-jump="garden">
-                  Open Garden
-                </button>
               </article>
 
-              <article class="card summary-card card-lavender">
+              <article
+                class="card summary-card summary-card-clickable card-themed"
+                data-section-jump="habits"
+                role="button"
+                tabindex="0"
+                aria-label="Open Habits"
+              >
                 <div class="summary-card-top">
                   <h2>Habits</h2>
                   <span class="mini-pixel-slot" id="home-habit-art" aria-hidden="true"></span>
                 </div>
-                <p class="big-stat tabular-num" id="home-habit-ratio">0 / 4 Done</p>
                 <div
-                  class="progress-track"
+                  class="progress-track progress-track-lg"
                   role="progressbar"
                   aria-label="Daily habit completion"
                   aria-valuemin="0"
@@ -405,26 +390,56 @@
                   aria-valuenow="0"
                   id="home-habit-progress-track"
                 >
-                  <div class="progress-fill progress-fill-lavender" id="home-habit-progress-fill" style="width: 0%"></div>
+                  <div class="progress-fill" id="home-habit-progress-fill" style="width: 0%"></div>
                 </div>
-                <p class="muted-text tabular-num" id="home-habit-progress-text">0% completed today</p>
-                <button type="button" class="btn btn-small btn-outline summary-card-cta" data-section-jump="habits">
-                  Open Habits
-                </button>
               </article>
 
-              <article class="card summary-card card-cream">
+              <article
+                class="card summary-card summary-card-clickable card-themed"
+                data-section-jump="journal"
+                role="button"
+                tabindex="0"
+                aria-label="Open Journal"
+              >
                 <div class="summary-card-top">
                   <h2>Journal</h2>
                   <span class="mini-pixel-slot" id="home-journal-art" aria-hidden="true"></span>
                 </div>
-                <p class="big-stat tabular-num" id="home-journal-count">0 Entries</p>
-                <p class="muted-text" id="home-journal-latest">
-                  No reflections written yet today
-                </p>
-                <button type="button" class="btn btn-small btn-outline summary-card-cta" data-section-jump="journal">
-                  Open Journal
-                </button>
+                <div
+                  class="progress-track progress-track-lg"
+                  role="progressbar"
+                  aria-label="Daily journal reflection"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  id="home-journal-progress-track"
+                >
+                  <div class="progress-fill" id="home-journal-progress-fill" style="width: 0%"></div>
+                </div>
+              </article>
+
+              <article
+                class="card summary-card summary-card-clickable summary-card-wide card-themed"
+                data-section-jump="expenses"
+                role="button"
+                tabindex="0"
+                aria-label="Open Expenses"
+              >
+                <div class="summary-card-top">
+                  <h2>Expenses</h2>
+                  <span class="mini-pixel-slot" id="home-expense-art" aria-hidden="true"></span>
+                </div>
+                <div
+                  class="progress-track progress-track-lg"
+                  role="progressbar"
+                  aria-label="Monthly budget used"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                  id="home-expense-progress-track"
+                >
+                  <div class="progress-fill" id="home-expense-progress-fill" style="width: 0%"></div>
+                </div>
               </article>
             </div>
           </div>
@@ -477,9 +492,9 @@
               <input type="date" id="task-date" name="dueDate" required />
             </div>
 
-            <div class="form-field">
-              <span class="field-label-text">Task Color</span>
-              <div id="task-color-picker" class="swatch-group" role="group" aria-label="Choose task color"></div>
+            <div class="form-field form-field-color">
+              <span class="field-label-text">Color</span>
+              <div id="task-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose task color"></div>
             </div>
 
             <div class="form-submit-wrap">
@@ -505,23 +520,32 @@
 
       <!-- SECTION 3: GARDEN -->
       <section id="section-garden" class="page-section" aria-label="Garden" hidden>
-
         <article class="card">
-          <div class="section-row-header">
-            <div>
-              <h2 class="card-heading">Seed Shop</h2>
-              <p class="muted-text" id="selected-seed-notice">
-                Select a flower packet below, then click an empty pot to plant it.
-              </p>
+          <div class="section-row-header garden-top-header">
+            <div class="garden-header-left">
+              <h2>Your Flower Pots</h2>
+              <p class="muted-text tabular-num" id="garden-bloom-count">0 / 9 Pots Blooming</p>
             </div>
-            <p class="muted-text tabular-num" id="garden-bloom-count">0 / 9 Pots Blooming</p>
+            <div class="garden-header-actions">
+              <button
+                type="button"
+                class="btn btn-small btn-outline garden-book-btn"
+                id="open-collection-book-btn"
+                aria-label="Open Flower Collection Book"
+                title="Open Flower Collection Book"
+              >
+                <span class="mini-icon-slot" id="garden-book-btn-icon" aria-hidden="true"></span>
+                <span>Collection Book</span>
+                <span class="book-count-badge tabular-num" id="garden-book-count-badge">0</span>
+              </button>
+              <button type="button" class="btn btn-small btn-primary" id="open-garden-shop-btn">
+                Shop
+              </button>
+            </div>
           </div>
-
-          <div id="seed-shop-grid" class="seed-shop-grid"></div>
-        </article>
-
-        <article class="card">
-          <h2 class="card-heading">Your Flower Pots</h2>
+          <p class="muted-text shop-panel-note" id="selected-seed-notice">
+            Click any empty pot below to plant your selected seed, or open Shop to pick flowers and pots.
+          </p>
           <div id="garden-pots-grid" class="garden-pots-grid"></div>
         </article>
       </section>
@@ -550,7 +574,7 @@
             aria-valuenow="0"
             id="habits-progress-track"
           >
-            <div class="progress-fill progress-fill-pink" id="habits-progress-fill" style="width: 0%"></div>
+            <div class="progress-fill" id="habits-progress-fill" style="width: 0%"></div>
           </div>
         </article>
 
@@ -577,25 +601,12 @@
                 <option value="read">Book Stack</option>
                 <option value="exercise">Pixel Heart</option>
                 <option value="flower">Flower</option>
-                <option value="custom">Custom Emoji</option>
               </select>
             </div>
 
-            <div class="form-field form-field-compact" id="habit-emoji-field" hidden>
-              <label for="habit-emoji-input">Custom Emoji</label>
-              <input
-                type="text"
-                id="habit-emoji-input"
-                name="customEmoji"
-                class="input-emoji"
-                maxlength="12"
-                placeholder="🧘"
-              />
-            </div>
-
-            <div class="form-field">
-              <span class="field-label-text">Habit Color</span>
-              <div id="habit-color-picker" class="swatch-group" role="group" aria-label="Choose habit color"></div>
+            <div class="form-field form-field-color">
+              <span class="field-label-text">Color</span>
+              <div id="habit-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose habit color"></div>
             </div>
 
             <div class="form-submit-wrap">
@@ -656,10 +667,11 @@
                 />
               </div>
 
-              <div class="form-field">
-                <span class="field-label-text">Card Color</span>
-                <div id="journal-color-picker" class="swatch-group" role="group" aria-label="Choose journal card color"></div>
+              <div class="form-field form-field-color">
+                <span class="field-label-text">Color</span>
+                <div id="journal-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose journal entry color"></div>
               </div>
+
             </div>
 
             <div class="form-field journal-body-field">
@@ -675,7 +687,7 @@
             </div>
 
             <div class="journal-form-actions">
-              <button type="submit" class="btn btn-primary">Save Entry</button>
+              <button type="submit" class="btn btn-primary">Save Entry (+5 Seeds)</button>
             </div>
           </form>
           <p id="journal-error" class="form-error" role="alert" hidden></p>
@@ -687,6 +699,283 @@
             <p class="muted-text tabular-num" id="journal-count-label">0 entries saved</p>
           </div>
           <div id="journal-list" class="journal-list"></div>
+        </article>
+      </section>
+
+      <!-- SECTION 6: EXPENSES -->
+      <section id="section-expenses" class="page-section" aria-label="Expenses" hidden>
+        <div class="expense-overview-grid">
+          <article class="card">
+            <div class="section-row-header">
+              <div>
+                <h2 class="card-heading">Spending &amp; Budget</h2>
+                <p class="muted-text tabular-num" id="expense-budget-caption">
+                  Monthly budget: $500.00
+                </p>
+              </div>
+
+              <form id="expense-budget-form" class="expense-budget-form" novalidate>
+                <div class="expense-budget-field">
+                  <label for="expense-budget-month">Month</label>
+                  <input type="month" id="expense-budget-month" aria-label="Select budget month" />
+                </div>
+                <div class="expense-budget-field">
+                  <label for="expense-currency-select">Currency</label>
+                  <select id="expense-currency-select" aria-label="Select currency">
+                    <option value="$">$ USD</option>
+                    <option value="Rs. ">Rs. Rupees (PKR)</option>
+                    <option value="₹">₹ Rupees (INR)</option>
+                    <option value="€">€ EUR</option>
+                    <option value="£">£ GBP</option>
+                    <option value="¥">¥ JPY</option>
+                    <option value="A$">A$ AUD</option>
+                    <option value="C$">C$ CAD</option>
+                    <option value="₱">₱ PHP</option>
+                  </select>
+                </div>
+                <div class="expense-budget-field">
+                  <label for="expense-budget-input">Monthly Budget</label>
+                  <input
+                    type="number"
+                    id="expense-budget-input"
+                    min="0"
+                    step="1"
+                    placeholder="Optional"
+                  />
+                </div>
+                <button type="submit" class="btn btn-small btn-primary">Set Budget</button>
+                <button type="button" class="btn btn-small btn-outline" id="expense-budget-clear-btn">
+                  Off
+                </button>
+              </form>
+            </div>
+
+            <div class="expense-stats-grid">
+              <div class="expense-stat-box">
+                <span class="muted-text">Today</span>
+                <strong class="big-stat tabular-num" id="expense-today-total">$0.00</strong>
+              </div>
+              <div class="expense-stat-box">
+                <span class="muted-text" id="expense-month-label">This Month</span>
+                <strong class="big-stat tabular-num" id="expense-month-total">$0.00</strong>
+              </div>
+              <div class="expense-stat-box" id="expense-remaining-box">
+                <span class="muted-text" id="expense-remaining-label">Left</span>
+                <strong class="big-stat tabular-num" id="expense-remaining-total">$500.00</strong>
+              </div>
+            </div>
+
+            <div
+              class="progress-track progress-track-lg"
+              role="progressbar"
+              aria-label="Monthly spending against budget"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="expense-budget-track"
+            >
+              <div class="progress-fill" id="expense-budget-fill" style="width: 0%"></div>
+            </div>
+
+            <form id="expense-extra-form" class="expense-extra-form" novalidate>
+              <div class="expense-extra-info">
+                <span class="expense-extra-label" id="expense-extra-label">Extra for this month:</span>
+                <strong class="expense-extra-badge tabular-num" id="expense-extra-amount-badge">+$0.00</strong>
+                <button type="button" class="btn-text expense-extra-clear-btn" id="expense-extra-clear-btn" hidden>
+                  Clear
+                </button>
+              </div>
+              <div class="expense-extra-controls">
+                <input
+                  type="number"
+                  id="expense-extra-input"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Extra amount"
+                  aria-label="Add extra money to this month's allowance"
+                />
+                <button type="submit" class="btn btn-small btn-secondary">+ Add Extra</button>
+              </div>
+            </form>
+
+            <div id="expense-category-breakdown" class="expense-breakdown-row"></div>
+          </article>
+
+          <article class="card savings-card-green" id="savings-goal-card">
+            <div class="section-row-header">
+              <div>
+                <h2 class="card-heading">Savings Goal</h2>
+                <p class="muted-text" id="savings-goal-subtitle">Emergency Fund</p>
+              </div>
+              <button type="button" class="btn btn-small btn-outline" id="savings-edit-goal-btn">
+                Edit Goal
+              </button>
+            </div>
+
+            <form id="savings-goal-form" class="savings-goal-edit-form" hidden novalidate>
+              <div class="expense-budget-field savings-goal-name-field">
+                <label for="savings-goal-name-input">Goal Name</label>
+                <input
+                  type="text"
+                  id="savings-goal-name-input"
+                  maxlength="50"
+                  placeholder="e.g., New Laptop"
+                  required
+                />
+              </div>
+              <div class="expense-budget-field">
+                <label for="savings-goal-target-input">Target</label>
+                <input
+                  type="number"
+                  id="savings-goal-target-input"
+                  min="1"
+                  step="1"
+                  placeholder="500"
+                  required
+                />
+              </div>
+              <button type="submit" class="btn btn-small btn-primary">Save Goal</button>
+            </form>
+
+            <div class="savings-hero-row">
+              <div class="savings-hero-left">
+                <div class="savings-jar-frame" id="savings-jar-art" aria-hidden="true"></div>
+                <div>
+                  <p class="big-stat tabular-num" id="savings-current-total">$0.00</p>
+                  <p class="muted-text tabular-num" id="savings-target-caption">of $500.00 goal · 0%</p>
+                  <p class="savings-seed-hint tabular-num" id="savings-seed-rate-hint">+1 seed per 10 saved (+1 min)</p>
+                </div>
+              </div>
+              <span class="savings-left-badge tabular-num" id="savings-left-badge">$500.00 to go</span>
+            </div>
+
+            <div
+              class="progress-track progress-track-lg"
+              role="progressbar"
+              aria-label="Savings goal progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="savings-progress-track"
+            >
+              <div class="progress-fill" id="savings-progress-fill" style="width: 0%"></div>
+            </div>
+
+            <form id="savings-add-form" class="savings-add-form" novalidate>
+              <div class="expense-budget-field">
+                <label for="savings-amount-input">Amount</label>
+                <input
+                  type="number"
+                  id="savings-amount-input"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="50.00"
+                  required
+                />
+              </div>
+              <div class="expense-budget-field savings-note-field">
+                <label for="savings-note-input">Note (Optional)</label>
+                <input
+                  type="text"
+                  id="savings-note-input"
+                  maxlength="50"
+                  placeholder="e.g., Skipped takeout"
+                />
+              </div>
+              <div class="savings-btn-pair">
+                <button type="submit" class="btn btn-small btn-primary" data-savings-action="add">
+                  + Save
+                </button>
+                <button type="button" class="btn btn-small btn-outline" id="savings-withdraw-btn">
+                  - Use
+                </button>
+              </div>
+            </form>
+            <p id="savings-error" class="form-error" role="alert" hidden></p>
+
+            <ul id="savings-history-list" class="savings-history-list"></ul>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2 class="card-heading">Log an Expense</h2>
+          <form id="expense-form" class="expense-form" novalidate>
+            <div class="form-field form-field-grow">
+              <label for="expense-title">What did you buy?</label>
+              <input
+                type="text"
+                id="expense-title"
+                name="title"
+                maxlength="80"
+                placeholder="e.g., Coffee, bus pass, groceries"
+                required
+              />
+            </div>
+
+            <div class="form-field form-field-compact">
+              <label for="expense-amount">Amount</label>
+              <input
+                type="number"
+                id="expense-amount"
+                name="amount"
+                class="input-amount"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="expense-category">Category</label>
+              <select id="expense-category" name="category">
+                <option value="Food & Coffee">☕ Food &amp; Coffee</option>
+                <option value="Groceries">🛒 Groceries</option>
+                <option value="Transport">🚌 Transport</option>
+                <option value="Bills & Utilities">💡 Bills &amp; Utilities</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Health">💊 Health</option>
+                <option value="Fun">🎟️ Fun</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="expense-date">Date</label>
+              <input type="date" id="expense-date" name="date" required />
+            </div>
+
+            <div class="form-submit-wrap">
+              <button type="submit" class="btn btn-primary">Add Expense</button>
+            </div>
+          </form>
+          <p id="expense-error" class="form-error" role="alert" hidden></p>
+        </article>
+
+        <article class="card">
+          <div class="section-row-header">
+            <div class="expense-filter-controls">
+              <div class="filter-group" role="group" aria-label="Filter expenses by time">
+                <button type="button" class="filter-btn active" data-expense-filter="all">All Days</button>
+                <button type="button" class="filter-btn" data-expense-filter="today">Today</button>
+                <button type="button" class="filter-btn" data-expense-filter="month">This Month</button>
+              </div>
+              <select id="expense-category-filter" class="cal-nav-select" aria-label="Filter expenses by category">
+                <option value="all">All Categories</option>
+                <option value="Food & Coffee">☕ Food &amp; Coffee</option>
+                <option value="Groceries">🛒 Groceries</option>
+                <option value="Transport">🚌 Transport</option>
+                <option value="Bills & Utilities">💡 Bills &amp; Utilities</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Health">💊 Health</option>
+                <option value="Fun">🎟️ Fun</option>
+                <option value="Other">📦 Other</option>
+              </select>
+            </div>
+            <p class="muted-text tabular-num" id="expense-count-label">0 days · $0.00</p>
+          </div>
+
+          <div id="expense-list" class="expense-days-list"></div>
         </article>
       </section>
     </main>
@@ -704,6 +993,298 @@
           </div>
         </div>
       </footer>
+    </div>
+
+    <div id="profile-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
+      <div class="card profile-modal-card">
+        <div class="section-row-header">
+          <h2 id="profile-modal-title">Customize Your Profile</h2>
+          <button type="button" class="btn btn-small btn-outline" id="profile-modal-close-btn" aria-label="Close profile settings">
+            ×
+          </button>
+        </div>
+
+        <div class="profile-preview-banner" id="profile-preview-banner">
+          <div class="profile-preview-avatar" id="profile-preview-avatar"></div>
+          <div class="profile-preview-info">
+            <div class="profile-preview-name-row">
+              <strong id="profile-preview-name">Sunseed Friend</strong>
+              <span class="home-profile-tagline" id="profile-preview-tagline" hidden></span>
+            </div>
+            <p class="muted-text" id="profile-preview-bio">Add a nickname, bio, and custom avatar!</p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="profile-form" novalidate>
+          <div class="profile-form-row">
+            <div class="form-field form-field-grow">
+              <label for="profile-nickname-input">Nickname</label>
+              <input
+                type="text"
+                id="profile-nickname-input"
+                maxlength="40"
+                placeholder="e.g., Sunny, Shaima"
+              />
+            </div>
+
+            <div class="form-field form-field-grow">
+              <label for="profile-bio-input">Bio / Daily Motto</label>
+              <input
+                type="text"
+                id="profile-bio-input"
+                maxlength="100"
+                placeholder="e.g., Growing one little habit at a time"
+              />
+            </div>
+          </div>
+
+          <div class="form-field" id="profile-achievements-section">
+            <div class="profile-achievements-header">
+              <span class="field-label-text">Showcase Title</span>
+              <span class="shop-seed-pill tabular-num" id="profile-achievements-count">0 / 19 Unlocked</span>
+            </div>
+            <div class="profile-title-summary-row">
+              <span class="profile-equipped-title-text" id="profile-equipped-title-text">No title equipped</span>
+              <button type="button" class="btn btn-small btn-secondary" id="open-titles-modal-btn">
+                Choose Title
+              </button>
+            </div>
+          </div>
+
+          <div class="profile-form-row">
+            <div class="form-field">
+              <span class="field-label-text">Picture Style</span>
+              <div class="filter-group" role="group" aria-label="Choose profile picture type">
+                <button type="button" class="filter-btn" data-avatar-mode="google" id="avatar-mode-google-btn">
+                  Google
+                </button>
+                <button type="button" class="filter-btn active" data-avatar-mode="pixel">
+                  Pixel Art
+                </button>
+                <button type="button" class="filter-btn" data-avatar-mode="emoji">
+                  Emoji
+                </button>
+                <button type="button" class="filter-btn" data-avatar-mode="upload">
+                  My Photo
+                </button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="field-label-text">App Theme</span>
+              <div id="profile-color-picker" class="swatch-group" role="group" aria-label="Choose app theme"></div>
+            </div>
+          </div>
+
+          <div class="form-field" id="profile-pixel-section">
+            <span class="field-label-text">Choose Pixel Avatar</span>
+            <div id="profile-pixel-picker" class="profile-pixel-picker"></div>
+          </div>
+
+          <div class="form-field form-field-compact" id="profile-emoji-section" hidden>
+            <label for="profile-emoji-input">Custom Avatar Emoji</label>
+            <input
+              type="text"
+              id="profile-emoji-input"
+              class="input-emoji"
+              maxlength="12"
+              placeholder="🌻"
+            />
+          </div>
+
+          <div class="form-field" id="profile-upload-section" hidden>
+            <span class="field-label-text">Upload Profile Photo</span>
+            <div class="profile-upload-row">
+              <input type="file" id="profile-image-input" accept="image/*" hidden />
+              <button type="button" class="btn btn-small btn-secondary" id="profile-upload-btn">
+                Choose Image
+              </button>
+              <button type="button" class="btn btn-small btn-outline" id="profile-clear-image-btn" hidden>
+                Remove Photo
+              </button>
+            </div>
+            <p class="muted-text" id="profile-upload-note">
+              Pick any photo from your device — it automatically crops cleanly for your profile.
+            </p>
+          </div>
+
+          <div class="profile-modal-footer">
+            <div class="profile-google-status">
+              <span class="muted-text" id="profile-google-status-text">Using local mode</span>
+              <button type="button" class="btn btn-small btn-outline google-signin-btn" id="profile-google-signin-btn">
+                <span class="google-g-badge" aria-hidden="true">G</span>
+                <span>Sign in with Google</span>
+              </button>
+              <button type="button" class="btn btn-small btn-outline" id="profile-google-signout-btn" hidden>
+                Sign out
+              </button>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="garden-shop-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="garden-shop-modal-title" hidden>
+      <div class="card garden-shop-modal-card">
+        <div class="section-row-header">
+          <div class="shop-header-left">
+            <h2 id="garden-shop-modal-title">Garden Shop</h2>
+            <div class="filter-group" role="group" aria-label="Shop category">
+              <button type="button" class="filter-btn active" data-shop-tab="seeds">Seeds</button>
+              <button type="button" class="filter-btn" data-shop-tab="pots">Pots</button>
+            </div>
+          </div>
+          <div class="shop-modal-right">
+            <span class="shop-seed-pill tabular-num" id="garden-seed-balance">10 Seeds</span>
+            <button type="button" class="btn btn-small btn-outline" id="garden-shop-close-btn" aria-label="Close garden shop">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div id="shop-seeds-panel" class="shop-tab-panel">
+          <p class="muted-text shop-panel-note">
+            Select a flower packet below, then click any empty pot to plant it.
+          </p>
+          <div id="seed-shop-grid" class="seed-shop-grid"></div>
+        </div>
+
+        <div id="shop-pots-panel" class="shop-tab-panel" hidden>
+          <p class="muted-text shop-panel-note">Buy extra flower pots for your garden:</p>
+          <div id="pot-shop-grid" class="seed-shop-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="collection-book-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="collection-book-title" hidden>
+      <div class="card collection-book-modal-card">
+        <div class="section-row-header">
+          <div class="shop-header-left">
+            <span class="mini-icon-slot" id="collection-book-header-icon" aria-hidden="true"></span>
+            <h2 id="collection-book-title">Collection Book</h2>
+          </div>
+          <div class="shop-modal-right">
+            <span class="shop-seed-pill tabular-num" id="collection-species-count">0 / 7 Species</span>
+            <button type="button" class="btn btn-small btn-outline" id="collection-book-close-btn" aria-label="Close collection book">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <p class="muted-text">
+          Grow any flower to Full Bloom (Stage 3/3) and add it here with your own custom name.
+        </p>
+
+        <div id="collection-species-strip" class="species-checklist-strip" aria-label="Flower species progress"></div>
+
+        <div id="collection-book-grid" class="collection-book-grid"></div>
+      </div>
+    </div>
+
+    <div id="save-flower-modal" class="profile-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-flower-modal-title" hidden>
+      <div class="card save-flower-modal-card">
+        <div class="section-row-header">
+          <h2 id="save-flower-modal-title">Add Flower to Book</h2>
+          <button type="button" class="btn btn-small btn-outline" id="save-flower-close-btn" aria-label="Close add flower dialog">
+            ×
+          </button>
+        </div>
+
+        <div class="save-flower-preview-row">
+          <div class="pot-art-frame save-flower-art-frame" id="save-flower-preview-art" aria-hidden="true"></div>
+          <div class="save-flower-preview-meta">
+            <strong id="save-flower-species-label">Pink Tulip</strong>
+            <span class="muted-text" id="save-flower-pot-label">Full Bloom · Pot #1</span>
+          </div>
+        </div>
+
+        <form id="save-flower-form" class="profile-form" novalidate>
+          <div class="form-field">
+            <label for="save-flower-name-input">Name Your Flower</label>
+            <input
+              type="text"
+              id="save-flower-name-input"
+              maxlength="40"
+              placeholder="e.g., Rosie, Sunny, Study Tulip"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="save-flower-note-input">Memory Note (Optional)</label>
+            <input
+              type="text"
+              id="save-flower-note-input"
+              maxlength="80"
+              placeholder="e.g., Bloomed after finishing today's tasks"
+            />
+          </div>
+
+          <div class="save-flower-actions">
+            <button type="button" class="btn btn-small btn-outline" id="save-flower-cancel-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add to Book</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="titles-modal" class="profile-modal-backdrop titles-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titles-modal-title" hidden>
+      <div class="card titles-modal-card">
+        <div class="section-row-header">
+          <div class="shop-header-left">
+            <h2 id="titles-modal-title">Showcase Titles</h2>
+            <span class="shop-seed-pill tabular-num" id="titles-modal-count">0 / 19 Unlocked</span>
+          </div>
+          <button type="button" class="btn btn-small btn-outline" id="titles-modal-close-btn" aria-label="Close showcase titles">
+            ×
+          </button>
+        </div>
+
+        <p class="muted-text profile-achievements-hint">
+          Earn titles by planting seeds, blooming flowers, finishing tasks, building habits, journaling, and saving — pick one to show off!
+        </p>
+
+        <div
+          id="profile-achievements-list"
+          class="profile-achievements-list titles-modal-grid"
+          role="radiogroup"
+          aria-label="Choose an unlocked achievement title"
+        ></div>
+
+        <div class="titles-modal-footer">
+          <button type="button" class="btn btn-small btn-primary" id="titles-modal-done-btn">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="title-unlock-modal" class="profile-modal-backdrop title-unlock-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-unlock-heading" hidden>
+      <div class="card title-unlock-modal-card">
+        <div class="title-unlock-top-row">
+          <p class="eyebrow-text" id="title-unlock-eyebrow">Title Unlocked!</p>
+          <button type="button" class="btn btn-small btn-outline" id="title-unlock-close-btn" aria-label="Close unlocked title popup">
+            ×
+          </button>
+        </div>
+
+        <div class="title-unlock-hero">
+          <div class="title-unlock-badge-frame" id="title-unlock-emoji" aria-hidden="true">🏆</div>
+          <h2 id="title-unlock-heading" class="title-unlock-name">Seed Sower</h2>
+          <p class="muted-text" id="title-unlock-desc">Plant your first flower seed</p>
+        </div>
+
+        <div id="title-unlock-extra-list" class="title-unlock-extra-list" hidden></div>
+
+        <div class="title-unlock-actions">
+          <button type="button" class="btn btn-primary" id="title-unlock-equip-btn">
+            Equip Title
+          </button>
+          <button type="button" class="btn btn-outline" id="title-unlock-view-all-btn">
+            All Titles
+          </button>
+        </div>
+      </div>
     </div>
 
     <div id="petal-confetti-layer" class="petal-confetti-layer" aria-hidden="true"></div>

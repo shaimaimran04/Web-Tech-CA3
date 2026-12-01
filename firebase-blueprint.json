@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customizable user profile preferences stored inside Sunseed state.",
+      "type": "object",
+      "properties": {
+        "nickname": {
+          "type": "string",
+          "description": "User's custom display nickname.",
+          "maxLength": 40
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short custom badge or vibe label.",
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "description": "Personal motto or short bio.",
+          "maxLength": 100
+        },
+        "avatarMode": {
+          "type": "string",
+          "description": "Selected avatar mode: google, pixel, emoji, or upload.",
+          "enum": ["google", "pixel", "emoji", "upload"],
+          "maxLength": 16
+        },
+        "pixelAvatarId": {
+          "type": "string",
+          "description": "Selected pixel-art avatar preset identifier.",
+          "maxLength": 32
+        },
+        "customEmoji": {
+          "type": "string",
+          "description": "Custom emoji chosen as profile avatar.",
+          "maxLength": 16
+        },
+        "customImage": {
+          "type": "string",
+          "description": "Compressed data URL of the user's custom uploaded profile photo.",
+          "maxLength": 40000
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Pastel color accent for the profile avatar and badge.",
+          "maxLength": 16
+        },
+        "selectedTitleId": {
+          "type": "string",
+          "description": "ID of the unlocked achievement title chosen to display on the profile.",
+          "maxLength": 40
+        }
+      },
+      "required": ["nickname", "tagline", "bio", "avatarMode", "pixelAvatarId", "customEmoji", "accentColor"]
+    },
+    "UserStats": {
+      "title": "UserStats",
+      "description": "Cumulative milestone counters used to unlock Sunseed achievement titles.",
+      "type": "object",
+      "properties": {
+        "seedsPlanted": {
+          "type": "number",
+          "description": "Total seeds planted across pots."
+        },
+        "flowersBloomed": {
+          "type": "number",
+          "description": "Total flowers grown to Full Bloom."
+        },
+        "plantsWatered": {
+          "type": "number",
+          "description": "Total times plants were watered."
+        },
+        "tasksCompleted": {
+          "type": "number",
+          "description": "Total unique tasks completed."
+        },
+        "flowerCounts": {
+          "type": "object",
+          "description": "Per-species bloom counts keyed by flowerId."
+        }
+      }
+    },
+    "CollectionFlowerEntry": {
+      "title": "CollectionFlowerEntry",
+      "description": "A bloomed flower saved and named by the user in their Garden Collection Book.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the collected flower entry.",
+          "maxLength": 64
+        },
+        "flowerId": {
+          "type": "string",
+          "description": "Catalog ID of the flower species.",
+          "maxLength": 32
+        },
+        "speciesName": {
+          "type": "string",
+          "description": "Display name of the flower species.",
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "description": "Custom name given to this flower by the user.",
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short memory or note for this bloom.",
+          "maxLength": 80
+        },
+        "potColor": {
+          "type": "string",
+          "description": "Color identifier of the pot it bloomed in.",
+          "maxLength": 24
+        },
+        "potStyle": {
+          "type": "string",
+          "description": "Style identifier of the pot it bloomed in.",
+          "maxLength": 24
+        },
+        "collectedAt": {
+          "type": "string",
+          "description": "ISO date string (YYYY-MM-DD) when added to the book.",
+          "maxLength": 16
+        }
+      },
+      "required": ["id", "flowerId", "speciesName", "name", "collectedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Stores an authenticated user's profile info and their Sunseed planner, garden, collection book, habits, journal, expenses, and savings state.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID and request.auth.uid.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's Google display name.",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "User's Google profile avatar URL.",
+          "maxLength": 500
+        },
+        "stateData": {
+          "type": "object",
+          "description": "Structured Sunseed organizer state map containing profile, stats, seeds, tasks, gardenPots, collectionBook, habits, journalEntries, reminders, expenses, monthlyBudgets, monthlyExtras, and savingsGoal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user record was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "photoURL", "stateData", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Per-user Sunseed workspace document restricted strictly to the owning authenticated Google user."
+    }
+  }
+}
