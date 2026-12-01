@@ -129,10 +129,6 @@
       </div>
     </header>
 
-    <div class="container toast-wrapper">
-      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
-    </div>
-
     <main class="container main-content">
       <!-- SECTION 1: HOME -->
       <section id="section-home" class="page-section active" aria-labelledby="home-heading">
@@ -295,11 +291,6 @@
                     <option value="Holiday">Holiday</option>
                     <option value="Personal">Personal</option>
                   </select>
-                </div>
-
-                <div class="form-field form-field-color">
-                  <span class="field-label-text">Color</span>
-                  <div id="reminder-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose reminder color"></div>
                 </div>
 
                 <div class="form-submit-wrap">
@@ -492,11 +483,6 @@
               <input type="date" id="task-date" name="dueDate" required />
             </div>
 
-            <div class="form-field form-field-color">
-              <span class="field-label-text">Color</span>
-              <div id="task-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose task color"></div>
-            </div>
-
             <div class="form-submit-wrap">
               <button type="submit" class="btn btn-primary">Add Task</button>
             </div>
@@ -604,11 +590,6 @@
               </select>
             </div>
 
-            <div class="form-field form-field-color">
-              <span class="field-label-text">Color</span>
-              <div id="habit-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose habit color"></div>
-            </div>
-
             <div class="form-submit-wrap">
               <button type="submit" class="btn btn-primary">Add Habit</button>
             </div>
@@ -665,11 +646,6 @@
                   maxlength="12"
                   placeholder="🌻"
                 />
-              </div>
-
-              <div class="form-field form-field-color">
-                <span class="field-label-text">Color</span>
-                <div id="journal-color-picker" class="swatch-group entry-color-swatches" role="group" aria-label="Choose journal entry color"></div>
               </div>
 
             </div>
@@ -1285,6 +1261,10 @@
           </button>
         </div>
       </div>
+    </div>
+
+    <div class="container toast-wrapper">
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
     </div>
 
     <div id="petal-confetti-layer" class="petal-confetti-layer" aria-hidden="true"></div>

@@ -429,7 +429,8 @@ textarea:focus-visible {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .nav-btn {
@@ -442,6 +443,7 @@ textarea:focus-visible {
   color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -575,14 +577,18 @@ textarea:focus-visible {
    ========================================================================== */
 
 .toast-wrapper {
-  position: sticky;
-  top: 72px;
-  z-index: 30;
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 760px);
+  padding-inline: 0;
+  z-index: 80;
   pointer-events: none;
 }
 
 .status-banner {
-  margin-top: 10px;
+  margin-top: 0;
   padding: 10px 16px;
   border-radius: var(--radius-btn);
   border: 2px solid var(--border-tint);
@@ -590,7 +596,7 @@ textarea:focus-visible {
   color: var(--text-main);
   font-weight: 600;
   font-size: 0.95rem;
-  box-shadow: 0 3px 0 var(--border-tint);
+  box-shadow: 0 4px 14px rgba(59, 48, 53, 0.14), 0 3px 0 var(--border-tint);
   pointer-events: auto;
 }
 
@@ -3168,6 +3174,19 @@ textarea:focus-visible {
 /* ==========================================================================
    Responsive Design
    ========================================================================== */
+
+@media (max-width: 1020px) {
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
 
 @media (max-width: 940px) {
   .home-workspace-grid,

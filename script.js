@@ -411,10 +411,6 @@
   let knownUnlockedTitles = {};
   let hasInitializedAchievementCache = false;
   let pendingUnlockSelectionId = null;
-  let pendingTaskColor = "theme";
-  let pendingHabitColor = "theme";
-  let pendingJournalColor = "theme";
-  let pendingReminderColor = "theme";
 
   function normalizeState(parsed) {
     const fallback = createDefaultState();
@@ -1423,98 +1419,6 @@
     return valid ? " pastel-" + colorId : "";
   }
 
-  function renderEntryColorSwatches(container, currentColorId, onSelect) {
-    if (!container) return;
-    container.innerHTML = "";
-    let activeId = currentColorId && currentColorId !== "theme" ? currentColorId : "theme";
-
-    const updateActiveState = function (chosenId) {
-      activeId = chosenId;
-      container.querySelectorAll("button[data-entry-color]").forEach(function (b) {
-        const isCurrent = b.getAttribute("data-entry-color") === activeId;
-        b.classList.toggle("is-active", isCurrent);
-        b.setAttribute("aria-pressed", isCurrent ? "true" : "false");
-      });
-    };
-
-    const themeBtn = document.createElement("button");
-    themeBtn.type = "button";
-    themeBtn.setAttribute("data-entry-color", "theme");
-    themeBtn.className =
-      "swatch-btn swatch-btn-sm swatch-btn-theme" + (activeId === "theme" ? " is-active" : "");
-    themeBtn.title = "Match App Theme";
-    themeBtn.setAttribute("aria-label", "Match App Theme");
-    themeBtn.setAttribute("aria-pressed", activeId === "theme" ? "true" : "false");
-    themeBtn.addEventListener("click", function () {
-      updateActiveState("theme");
-      onSelect("theme");
-    });
-    container.appendChild(themeBtn);
-
-    PASTEL_COLORS.forEach(function (opt) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.setAttribute("data-entry-color", opt.id);
-      btn.className = "swatch-btn swatch-btn-sm" + (opt.id === activeId ? " is-active" : "");
-      btn.style.backgroundColor = opt.hex;
-      btn.title = opt.label;
-      btn.setAttribute("aria-label", opt.label);
-      btn.setAttribute("aria-pressed", opt.id === activeId ? "true" : "false");
-      btn.addEventListener("click", function () {
-        updateActiveState(opt.id);
-        onSelect(opt.id);
-      });
-      container.appendChild(btn);
-    });
-  }
-
-  function createInlineColorField(initialColorId, onSelect) {
-    const field = document.createElement("div");
-    field.className = "form-field form-field-color";
-    const lbl = document.createElement("span");
-    lbl.className = "field-label-text";
-    lbl.textContent = "Color";
-    const swatches = document.createElement("div");
-    swatches.className = "swatch-group entry-color-swatches";
-    swatches.setAttribute("role", "group");
-    swatches.setAttribute("aria-label", "Choose entry color");
-    renderEntryColorSwatches(swatches, initialColorId, onSelect);
-    field.appendChild(lbl);
-    field.appendChild(swatches);
-    return field;
-  }
-
-  function renderCreateFormColorPickers() {
-    renderEntryColorSwatches(
-      document.getElementById("reminder-color-picker"),
-      pendingReminderColor,
-      function (colorId) {
-        pendingReminderColor = colorId;
-      }
-    );
-    renderEntryColorSwatches(
-      document.getElementById("task-color-picker"),
-      pendingTaskColor,
-      function (colorId) {
-        pendingTaskColor = colorId;
-      }
-    );
-    renderEntryColorSwatches(
-      document.getElementById("habit-color-picker"),
-      pendingHabitColor,
-      function (colorId) {
-        pendingHabitColor = colorId;
-      }
-    );
-    renderEntryColorSwatches(
-      document.getElementById("journal-color-picker"),
-      pendingJournalColor,
-      function (colorId) {
-        pendingJournalColor = colorId;
-      }
-    );
-  }
-
   function renderSwatchButtons(container, options, activeId, isSmall, onSelect) {
     if (!container) return;
     container.innerHTML = "";
@@ -1631,6 +1535,11 @@
     });
 
     renderAll();
+
+    const appShell = document.getElementById("app-shell");
+    if (appShell && !appShell.hidden) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -2488,13 +2397,6 @@
         catField.appendChild(catLbl);
         catField.appendChild(catSelect);
 
-        let editedColor = rem.color || "theme";
-        const colorField = createInlineColorField(editedColor, function (newColor) {
-          editedColor = newColor;
-          li.className =
-            "reminder-item" + getItemColorClass(editedColor) + (isSpecial ? " is-special" : "");
-        });
-
         const saveBtn = document.createElement("button");
         saveBtn.type = "submit";
         saveBtn.className = "btn btn-small btn-primary";
@@ -2504,7 +2406,6 @@
         editPanel.appendChild(emojiField);
         editPanel.appendChild(dateField);
         editPanel.appendChild(catField);
-        editPanel.appendChild(colorField);
         editPanel.appendChild(saveBtn);
 
         editPanel.addEventListener("submit", function (event) {
@@ -2520,7 +2421,7 @@
             dateInput.value || getTodayString(),
             catSelect.value,
             emojiInput.value.trim(),
-            editedColor
+            rem.color || "theme"
           );
         });
 
@@ -2713,13 +2614,6 @@
         dateField.appendChild(dateLabel);
         dateField.appendChild(dateInput);
 
-        let editedColor = task.color || "theme";
-        const colorField = createInlineColorField(editedColor, function (newColor) {
-          editedColor = newColor;
-          li.className =
-            "task-item" + getItemColorClass(editedColor) + (task.completed ? " is-completed" : "");
-        });
-
         const saveBtn = document.createElement("button");
         saveBtn.type = "submit";
         saveBtn.className = "btn btn-small btn-primary";
@@ -2729,7 +2623,6 @@
         editPanel.appendChild(emojiField);
         editPanel.appendChild(catField);
         editPanel.appendChild(dateField);
-        editPanel.appendChild(colorField);
         editPanel.appendChild(saveBtn);
 
         editPanel.addEventListener("submit", function (event) {
@@ -2745,7 +2638,7 @@
             catSelect.value,
             dateInput.value || getTodayString(),
             emojiInput.value.trim(),
-            editedColor
+            task.color || "theme"
           );
         });
 
@@ -3140,13 +3033,6 @@
         iconField.appendChild(iconLabel);
         iconField.appendChild(iconSelect);
 
-        let editedColor = habit.color || "theme";
-        const colorField = createInlineColorField(editedColor, function (newColor) {
-          editedColor = newColor;
-          card.className =
-            "habit-card" + getItemColorClass(editedColor) + (habit.doneToday ? " is-done" : "");
-        });
-
         const saveBtn = document.createElement("button");
         saveBtn.type = "submit";
         saveBtn.className = "btn btn-small btn-primary";
@@ -3154,7 +3040,6 @@
 
         editPanel.appendChild(nameField);
         editPanel.appendChild(iconField);
-        editPanel.appendChild(colorField);
         editPanel.appendChild(saveBtn);
 
         editPanel.addEventListener("submit", function (event) {
@@ -3164,7 +3049,7 @@
             nameInput.focus();
             return;
           }
-          updateHabitDetails(habit.id, newName, iconSelect.value, editedColor);
+          updateHabitDetails(habit.id, newName, iconSelect.value, habit.color || "theme");
         });
 
         card.appendChild(editPanel);
@@ -3328,12 +3213,6 @@
           if (isCustom) emojiInput.focus();
         });
 
-        let editedColor = entry.color || "theme";
-        const colorField = createInlineColorField(editedColor, function (newColor) {
-          editedColor = newColor;
-          card.className = "journal-entry-card" + getItemColorClass(editedColor);
-        });
-
         const bodyField = document.createElement("div");
         bodyField.className = "form-field journal-body-field";
         const bodyLbl = document.createElement("label");
@@ -3355,7 +3234,6 @@
         editPanel.appendChild(dateField);
         editPanel.appendChild(moodField);
         editPanel.appendChild(emojiField);
-        editPanel.appendChild(colorField);
         editPanel.appendChild(bodyField);
         editPanel.appendChild(saveBtn);
 
@@ -3382,7 +3260,7 @@
             dateInput.value || getTodayString(),
             chosenMood,
             newBody,
-            editedColor
+            entry.color || "theme"
           );
         });
 
@@ -3601,6 +3479,7 @@
       historyListEl.innerHTML = "";
       const history = Array.isArray(goal.history) ? goal.history : [];
       history.slice(0, 4).forEach(function (entry) {
+        if (!entry || typeof entry !== "object") return;
         const li = document.createElement("li");
         li.className = "savings-history-item";
 
@@ -4078,20 +3957,28 @@
     });
   }
 
+  function safeRender(name, fn) {
+    try {
+      fn();
+    } catch (err) {
+      console.error("Sunseed render error in " + name + ":", err);
+    }
+  }
+
   function renderAll() {
-    applyPageTheme();
-    renderHeader();
-    renderHomeSection();
-    renderPlannerSection();
-    renderGardenSection();
-    renderHabitsSection();
-    renderJournalSection();
-    renderExpensesSection();
-    renderAuthUi();
-    renderProfileUi();
+    safeRender("applyPageTheme", applyPageTheme);
+    safeRender("renderHeader", renderHeader);
+    safeRender("renderHomeSection", renderHomeSection);
+    safeRender("renderPlannerSection", renderPlannerSection);
+    safeRender("renderGardenSection", renderGardenSection);
+    safeRender("renderHabitsSection", renderHabitsSection);
+    safeRender("renderJournalSection", renderJournalSection);
+    safeRender("renderExpensesSection", renderExpensesSection);
+    safeRender("renderAuthUi", renderAuthUi);
+    safeRender("renderProfileUi", renderProfileUi);
     const bookModal = document.getElementById("collection-book-modal");
     if (bookModal && !bookModal.hidden) {
-      renderCollectionBookModal();
+      safeRender("renderCollectionBookModal", renderCollectionBookModal);
     }
   }
 
@@ -6029,8 +5916,6 @@
       });
     });
 
-    renderCreateFormColorPickers();
-
     // Add Task form submission
     const taskForm = document.getElementById("task-form");
     const taskTitleInput = document.getElementById("task-title");
@@ -6061,11 +5946,9 @@
         }
 
         if (taskErrorEl) taskErrorEl.hidden = true;
-        const added = addTask(title, category, dueDate || getTodayString(), pendingTaskColor, customEmoji);
+        const added = addTask(title, category, dueDate || getTodayString(), "theme", customEmoji);
         if (!added) return;
 
-        pendingTaskColor = "theme";
-        renderCreateFormColorPickers();
         if (taskTitleInput) taskTitleInput.value = "";
         if (taskEmojiInput) taskEmojiInput.value = "";
       });
@@ -6093,11 +5976,9 @@
         }
 
         if (habitErrorEl) habitErrorEl.hidden = true;
-        const added = addHabit(name, icon, pendingHabitColor, "");
+        const added = addHabit(name, icon, "theme", "");
         if (!added) return;
 
-        pendingHabitColor = "theme";
-        renderCreateFormColorPickers();
         if (habitInput) habitInput.value = "";
       });
     }
@@ -6162,12 +6043,10 @@
           title,
           date || getTodayString(),
           mood,
-          pendingJournalColor,
+          "theme",
           body
         );
 
-        pendingJournalColor = "theme";
-        renderCreateFormColorPickers();
         if (journalTitleInput) journalTitleInput.value = "";
         if (journalEmojiInput) journalEmojiInput.value = "";
         if (journalBodyInput) journalBodyInput.value = "";
@@ -6278,11 +6157,9 @@
         }
 
         if (reminderErrorEl) reminderErrorEl.hidden = true;
-        const added = addReminder(title, date || getTodayString(), category, emoji, pendingReminderColor);
+        const added = addReminder(title, date || getTodayString(), category, emoji, "theme");
         if (!added) return;
 
-        pendingReminderColor = "theme";
-        renderCreateFormColorPickers();
         if (reminderTitleInput) reminderTitleInput.value = "";
         if (reminderEmojiInput) reminderEmojiInput.value = "";
       });
@@ -6603,7 +6480,7 @@
     // Google Sign-In & Sign-Out buttons (intro + header)
     const handleGoogleSignIn = function () {
       if (!window.sunseedFirebase) {
-        showMessage("Google Sign-In is still initializing. Please try again in a moment.", true);
+        showMessage("Google Sign-In is still initializing. Please try again in a moment.", true, 5000);
         return;
       }
       window.sunseedFirebase
@@ -6614,17 +6491,27 @@
           }
         })
         .catch(function (err) {
+          console.error("Google sign-in failed:", err);
           const code = err && err.code ? String(err.code) : "";
+          const host = window.location && window.location.hostname ? window.location.hostname : "this domain";
           if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-            showMessage("Google sign-in was cancelled.", true, 5000);
+            showMessage("Google sign-in was cancelled before finishing.", true, 5000);
           } else if (code === "auth/popup-blocked") {
-            showMessage("Sign-in popup was blocked by your browser. Allow popups for this site and try again.", true, 7000);
+            showMessage("Sign-in popup was blocked by your browser. Please allow popups for this site and try again.", true, 7000);
           } else if (code === "auth/unauthorized-domain") {
-            showMessage("This app domain must be added to Firebase Authentication Authorized Domains in Firebase Console.", true, 7000);
+            showMessage("Add \"" + host + "\" to Firebase Console -> Authentication -> Settings -> Authorized domains to sign in here.", true, 9000);
+          } else if (code === "auth/operation-not-allowed") {
+            showMessage("Google sign-in provider is disabled in Firebase Console -> Authentication -> Sign-in method.", true, 8000);
+          } else if (code === "auth/web-storage-unsupported" || code === "auth/operation-not-supported-in-this-environment") {
+            showMessage("Browser storage or cookies are blocked in this embedded window. Enable third-party cookies or open the app in a full browser tab.", true, 8000);
           } else if (code === "auth/network-request-failed") {
             showMessage("Network error during Google sign-in. Check your connection and try again.", true, 6000);
           } else {
-            showMessage("Could not sign in with Google right now. Please allow popups/cookies and try again.", true, 6000);
+            showMessage(
+              "Could not sign in with Google" + (code ? " (" + code + ")" : "") + ". Please allow popups and cookies or open in a full tab.",
+              true,
+              7000
+            );
           }
         });
     };
@@ -6977,11 +6864,6 @@
         editingSavingsGoal = false;
         pendingBookPotIndex = null;
         editingBookEntryId = null;
-        pendingTaskColor = "theme";
-        pendingHabitColor = "theme";
-        pendingJournalColor = "theme";
-        pendingReminderColor = "theme";
-        renderCreateFormColorPickers();
         selectedBudgetMonth = getTodayString().slice(0, 7);
         collapsedExpenseDays = {};
         const now = new Date();
@@ -7066,6 +6948,10 @@
       populateStaticPixelArt();
       bindEventListeners();
       initFirebaseAuthBridge();
+      const hashSection = window.location && window.location.hash ? window.location.hash.replace(/^#/, "") : "";
+      if (["home", "planner", "garden", "habits", "journal", "expenses"].indexOf(hashSection) !== -1) {
+        activeSection = hashSection;
+      }
       switchSection(activeSection);
       startIntroLoadingAnimation();
       detectLocalWeather(false);

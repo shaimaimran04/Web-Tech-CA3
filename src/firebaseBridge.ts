@@ -1,10 +1,18 @@
 import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
   getAuth,
+  inMemoryPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
   onAuthStateChanged,
+  setPersistence,
   signInWithPopup,
   signOut,
+  type Auth,
   type User,
 } from 'firebase/auth';
 import {
@@ -24,8 +32,23 @@ import firebaseConfig from '../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
+let authInstance: Auth;
+try {
+  authInstance = initializeAuth(app, {
+    persistence: [
+      indexedDBLocalPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence,
+      inMemoryPersistence,
+    ],
+    popupRedirectResolver: browserPopupRedirectResolver,
+  });
+} catch {
+  authInstance = getAuth(app);
+}
+export const auth = authInstance;
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export enum OperationType {
   CREATE = 'create',
@@ -680,14 +703,34 @@ function ensureFlushListenersBound(): void {
   });
 }
 
+let activeSignInPromise: Promise<SunseedUserProfile | null> | null = null;
+
 const bridge: SunseedFirebaseBridge = {
   getCurrentUser() {
     return auth.currentUser ? toProfile(auth.currentUser) : null;
   },
 
   async signInWithGoogle() {
-    const credential = await signInWithPopup(auth, googleProvider);
-    return credential.user ? toProfile(credential.user) : null;
+    if (activeSignInPromise) {
+      return activeSignInPromise;
+    }
+    activeSignInPromise = (async () => {
+      try {
+        const credential = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+        return credential.user ? toProfile(credential.user) : null;
+      } catch (err) {
+        const code = err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+        if (code === 'auth/web-storage-unsupported' || code === 'auth/operation-not-supported-in-this-environment') {
+          await setPersistence(auth, inMemoryPersistence);
+          const retryCred = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+          return retryCred.user ? toProfile(retryCred.user) : null;
+        }
+        throw err;
+      } finally {
+        activeSignInPromise = null;
+      }
+    })();
+    return activeSignInPromise;
   },
 
   async signOutUser() {
