@@ -73,7 +73,7 @@ service cloud.firestore {
         (!('customImage' in profile) || (
           profile.customImage is string &&
           profile.customImage.size() <= 40000 &&
-          (profile.customImage == '' || profile.customImage.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+          (profile.customImage == '' || profile.customImage.matches('^data:image/(jpeg|png|webp);base64,.*'))
         )) &&
         profile.accentColor is string && profile.accentColor.size() <= 16 &&
         (!('selectedTitleId' in profile) || (profile.selectedTitleId is string && profile.selectedTitleId.size() <= 40));

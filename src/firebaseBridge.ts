@@ -566,13 +566,16 @@ async function fetchUserDocFresh(userRef: ReturnType<typeof doc>) {
   } catch (error) {
     const msg = (error instanceof Error ? error.message : String(error)).toLowerCase();
     if (msg.includes('offline') || msg.includes('unavailable') || msg.includes('network')) {
-      return await getDoc(userRef);
+      const cachedSnap = await getDoc(userRef);
+      if (cachedSnap.exists()) {
+        return cachedSnap;
+      }
     }
     throw error;
   }
 }
 
-async function persistUserDoc(user: User, state: StateRecord, isCreate: boolean): Promise<void> {
+async function persistUserDoc(user: User, state: StateRecord, isCreate: boolean, allowCreateRecovery = true): Promise<void> {
   const userPath = `users/${user.uid}`;
   const userRef = doc(db, 'users', user.uid);
   const profile = toProfile(user);
@@ -592,6 +595,25 @@ async function persistUserDoc(user: User, state: StateRecord, isCreate: boolean)
       hasInitializedDoc = true;
       lastConfirmedCloudJson = serializedState;
     } catch (error) {
+      if (allowCreateRecovery && isPermissionDeniedError(error)) {
+        try {
+          const serverSnap = await getDocFromServer(userRef);
+          if (serverSnap.exists()) {
+            const existingData = serverSnap.data();
+            if (isValidRootDocSchema(existingData, user.uid)) {
+              await persistUserDoc(user, state, false, false);
+              return;
+            }
+            if (auth.currentUser?.uid === user.uid) {
+              await deleteDoc(userRef);
+              await persistUserDoc(user, state, true, false);
+              return;
+            }
+          }
+        } catch {
+          // Fall through to structured Firestore error reporting below
+        }
+      }
       handleFirestoreError(error, OperationType.CREATE, userPath);
     }
     return;
@@ -608,10 +630,10 @@ async function persistUserDoc(user: User, state: StateRecord, isCreate: boolean)
     lastConfirmedCloudJson = serializedState;
   } catch (error) {
     if (isNotFoundFirestoreError(error)) {
-      await persistUserDoc(user, state, true);
+      await persistUserDoc(user, state, true, false);
       return;
     }
-    if (isPermissionDeniedError(error)) {
+    if (allowCreateRecovery && isPermissionDeniedError(error)) {
       let currentSnap;
       try {
         currentSnap = await fetchUserDocFresh(userRef);
@@ -623,7 +645,7 @@ async function persistUserDoc(user: User, state: StateRecord, isCreate: boolean)
       }
 
       if (!currentSnap.exists()) {
-        await persistUserDoc(user, state, true);
+        await persistUserDoc(user, state, true, false);
         return;
       }
 
@@ -634,7 +656,7 @@ async function persistUserDoc(user: User, state: StateRecord, isCreate: boolean)
         } catch (deleteErr) {
           handleFirestoreError(deleteErr, OperationType.DELETE, userPath);
         }
-        await persistUserDoc(user, state, true);
+        await persistUserDoc(user, state, true, false);
         return;
       }
     }
